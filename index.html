@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KALENDAR MALAYSIA — Cuti Umum, Cuti Sekolah & Waktu Solat JAKIM</title>
+<meta name="description" content="Kalendar Malaysia lengkap: cuti umum persekutuan & negeri, cuti sekolah KPM, tarikh Hijri dan waktu solat rasmi JAKIM e-Solat.">
+<meta name="theme-color" content="#0b2a6b">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kalendar MY">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div id="offlineBar" class="offline-bar" hidden>📴 <span data-i18n="offline">Anda luar talian — data tersimpan dipaparkan.</span></div>
+
+<header class="app-header">
+  <button id="btnMenu" class="icon-btn" aria-label="Menu">☰</button>
+  <div class="brand">
+    <img src="icons/icon-192.png" alt="" class="brand-icon">
+    <div><div class="brand-name">KALENDAR <span>MALAYSIA</span></div>
+    <div class="brand-sub" id="headerSub">—</div></div>
+  </div>
+  <div class="header-actions">
+    <button id="btnSearch" class="icon-btn" aria-label="Cari">🔍</button>
+    <button id="btnSettings" class="icon-btn" aria-label="Tetapan">⚙️</button>
+  </div>
+</header>
+
+<div id="scrim" class="scrim" hidden></div>
+
+<nav id="drawerLeft" class="drawer drawer-left" aria-label="Navigasi">
+  <div class="drawer-head"><img src="icons/icon-192.png" alt="" class="brand-icon">
+    <div><b>KALENDAR MALAYSIA</b><div class="muted small" id="drawerStateLabel">—</div></div>
+    <button class="icon-btn drawer-close" data-close aria-label="Tutup">✕</button></div>
+  <div id="navList" class="nav-list"></div>
+  <div class="drawer-foot muted small" id="drawerFoot"></div>
+</nav>
+
+<aside id="drawerRight" class="drawer drawer-right" aria-label="Tetapan">
+  <div class="drawer-head"><b data-i18n="settings">Tetapan</b>
+    <button class="icon-btn drawer-close" data-close aria-label="Tutup">✕</button></div>
+  <div class="settings-body">
+    <label class="field"><span data-i18n="state">Negeri / Wilayah</span>
+      <select id="selState"></select></label>
+    <label class="field"><span data-i18n="zone">Zon Waktu Solat JAKIM</span>
+      <select id="selZone"></select></label>
+    <button id="btnGps" class="btn btn-ghost btn-block">📍 <span data-i18n="gps">Kesan zon terdekat (GPS)</span></button>
+    <p class="muted small" data-i18n="gpsNote">GPS hanya digunakan selepas kebenaran anda dan zon tidak ditukar tanpa pengesahan.</p>
+    <label class="field"><span data-i18n="language">Bahasa / Language</span>
+      <select id="selLang"><option value="ms">Bahasa Melayu</option><option value="en">English</option></select></label>
+    <label class="field"><span data-i18n="theme">Tema</span>
+      <select id="selTheme"><option value="system">Sistem</option><option value="light">Cerah</option><option value="dark">Gelap</option></select></label>
+    <h3 data-i18n="prayerNotify">Peringatan Waktu Solat</h3>
+    <p class="muted small" data-i18n="notifyNote">Peringatan berfungsi semasa aplikasi dibuka / di latar belakang PWA yang disokong. Azan tidak dimainkan secara automatik.</p>
+    <div id="notifyToggles"></div>
+    <button id="btnInstall2" class="btn btn-primary btn-block" hidden>⬇️ <span data-i18n="install">Pasang Aplikasi</span></button>
+    <h3 data-i18n="about">Perihal & Sumber Data</h3>
+    <div id="aboutBox" class="muted small"></div>
+  </div>
+</aside>
+
+<main id="appMain">
+  <!-- DASHBOARD -->
+  <section id="view-home" class="view">
+    <div class="hero card">
+      <div>
+        <div class="hero-date" id="heroDate">—</div>
+        <div class="hero-hijri" id="heroHijri">—</div>
+        <div class="hero-meta" id="heroMeta">—</div>
+      </div>
+      <div class="hero-badge" id="heroBadge"></div>
+    </div>
+    <div id="prayerWidget"></div>
+    <div class="grid-2" id="dashCards"></div>
+    <div class="card">
+      <div class="card-head"><h2 id="dashMonthTitle">—</h2>
+        <button class="btn btn-ghost btn-sm" data-go="calendar" data-i18n="openCalendar">Buka Kalendar</button></div>
+      <div id="dashCalendar"></div>
+      <div class="legend" id="legendHome"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2 data-i18n="upcoming">Akan Datang</h2>
+        <button class="btn btn-ghost btn-sm" data-go="agenda" data-i18n="seeAll">Lihat Semua</button></div>
+      <div id="dashUpcoming"></div>
+    </div>
+  </section>
+
+  <!-- CALENDAR -->
+  <section id="view-calendar" class="view" hidden>
+    <div class="card">
+      <div class="cal-toolbar">
+        <button id="btnPrevMonth" class="icon-btn" aria-label="Bulan sebelum">‹</button>
+        <div class="cal-title-wrap">
+          <h2 id="calTitle">—</h2><div class="muted small" id="calHijriTitle">—</div>
+        </div>
+        <button id="btnToday" class="btn btn-ghost btn-sm" data-i18n="today">Hari Ini</button>
+        <button id="btnNextMonth" class="icon-btn" aria-label="Bulan seterusnya">›</button>
+      </div>
+      <div class="seg" id="calModeSeg">
+        <button data-mode="month" class="on" data-i18n="month">Bulan</button>
+        <button data-mode="year" data-i18n="year">Tahun</button>
+      </div>
+      <div class="chips" id="filterChips"></div>
+      <div id="monthCalendar"></div>
+      <div id="yearCalendar" hidden></div>
+      <div class="legend" id="legendCal"></div>
+    </div>
+    <div class="card" id="dayDetailCard"><div id="dayDetail"></div></div>
+  </section>
+
+  <!-- AGENDA -->
+  <section id="view-agenda" class="view" hidden>
+    <div class="card">
+      <div class="card-head"><h2 data-i18n="agenda">Agenda</h2>
+        <button class="btn btn-primary btn-sm" id="btnAddEvent">＋ <span data-i18n="addEvent">Acara</span></button></div>
+      <div class="chips" id="agendaChips"></div>
+      <div id="agendaList"></div>
+    </div>
+  </section>
+
+  <!-- HOLIDAYS -->
+  <section id="view-holidays" class="view" hidden>
+    <div class="card">
+      <div class="card-head"><h2 data-i18n="holidays">Cuti Umum</h2>
+        <select id="selHolidayYear" class="inline-select"></select></div>
+      <p class="muted small" id="holidayNote"></p>
+      <div id="holidayList"></div>
+    </div>
+  </section>
+
+  <!-- SCHOOL -->
+  <section id="view-school" class="view" hidden>
+    <div class="card">
+      <div class="card-head"><h2 data-i18n="school">Kalendar Sekolah KPM</h2>
+        <select id="selSchoolYear" class="inline-select"></select></div>
+      <div id="schoolBox"></div>
+    </div>
+  </section>
+
+  <!-- PRAYER -->
+  <section id="view-prayer" class="view" hidden>
+    <div id="prayerPage"></div>
+    <div class="card">
+      <div class="card-head"><h2 data-i18n="monthlySchedule">Jadual Bulanan</h2>
+        <div><button id="btnPrevPrayerMonth" class="icon-btn" aria-label="‹">‹</button>
+        <button id="btnNextPrayerMonth" class="icon-btn" aria-label="›">›</button></div></div>
+      <div id="prayerMonthTitle" class="muted"></div>
+      <div class="table-wrap"><table class="prayer-table" id="prayerTable"></table></div>
+      <p class="muted small" id="prayerSourceNote"></p>
+    </div>
+  </section>
+
+  <!-- RAMADAN -->
+  <section id="view-ramadan" class="view" hidden>
+    <div id="ramadanBox"></div>
+  </section>
+
+  <!-- EVENTS -->
+  <section id="view-events" class="view" hidden>
+    <div class="card">
+      <div class="card-head"><h2 data-i18n="myEvents">Acara Saya</h2>
+        <button class="btn btn-primary btn-sm" id="btnAddEvent2">＋ <span data-i18n="addEvent">Acara</span></button></div>
+      <p class="muted small" data-i18n="eventsNote">Acara peribadi disimpan dalam peranti ini sahaja dan tidak bercampur dengan data rasmi.</p>
+      <div id="eventList"></div>
+    </div>
+  </section>
+</main>
+
+<nav id="bottomNav" class="bottom-nav" aria-label="Navigasi utama"></nav>
+
+<!-- Search overlay -->
+<div id="searchOverlay" class="overlay" hidden>
+  <div class="overlay-card">
+    <div class="search-row">
+      <input id="searchInput" type="search" autocomplete="off">
+      <button class="icon-btn" data-close-search aria-label="Tutup">✕</button>
+    </div>
+    <div id="searchResults"></div>
+  </div>
+</div>
+
+<!-- Event editor -->
+<div id="eventOverlay" class="overlay" hidden>
+  <div class="overlay-card">
+    <div class="card-head"><h2 id="eventFormTitle">Acara</h2>
+      <button class="icon-btn" data-close-event aria-label="Tutup">✕</button></div>
+    <form id="eventForm">
+      <input type="hidden" id="evId">
+      <label class="field"><span data-i18n="evTitle">Tajuk</span><input id="evTitle" required maxlength="120"></label>
+      <label class="field"><span data-i18n="evDesc">Penerangan</span><textarea id="evDesc" rows="2" maxlength="500"></textarea></label>
+      <div class="grid-2">
+        <label class="field"><span data-i18n="evStart">Tarikh Mula</span><input id="evStart" type="date" required></label>
+        <label class="field"><span data-i18n="evEnd">Tarikh Tamat</span><input id="evEnd" type="date" required></label>
+      </div>
+      <label class="check"><input type="checkbox" id="evAllDay" checked> <span data-i18n="evAllDay">Sepanjang hari</span></label>
+      <div class="grid-2" id="evTimes" hidden>
+        <label class="field"><span data-i18n="evStartTime">Masa Mula</span><input id="evStartTime" type="time" value="09:00"></label>
+        <label class="field"><span data-i18n="evEndTime">Masa Tamat</span><input id="evEndTime" type="time" value="10:00"></label>
+      </div>
+      <div class="grid-2">
+        <label class="field"><span data-i18n="evCategory">Kategori</span>
+          <select id="evCategory">
+            <option value="personal">Peribadi</option><option value="work">Kerja</option>
+            <option value="family">Keluarga</option><option value="travel">Perjalanan</option>
+            <option value="health">Kesihatan</option><option value="other">Lain-lain</option>
+          </select></label>
+        <label class="field"><span data-i18n="evRepeat">Ulang</span>
+          <select id="evRepeat">
+            <option value="none">Tidak berulang</option><option value="daily">Setiap hari</option>
+            <option value="weekly">Setiap minggu</option><option value="monthly">Setiap bulan</option>
+            <option value="yearly">Setiap tahun</option>
+          </select></label>
+      </div>
+      <label class="field"><span data-i18n="evReminder">Peringatan</span>
+        <select id="evReminder">
+          <option value="-1">Tiada</option><option value="0">Pada masa acara</option>
+          <option value="15">15 minit sebelum</option><option value="60">1 jam sebelum</option>
+          <option value="1440">1 hari sebelum</option>
+        </select></label>
+      <div class="form-actions">
+        <button type="button" id="btnDeleteEvent" class="btn btn-danger" hidden data-i18n="delete">Padam</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-ghost" data-close-event data-i18n="cancel">Batal</button>
+        <button type="submit" class="btn btn-primary" data-i18n="save">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="installBanner" class="install-banner" hidden>
+  <img src="icons/icon-192.png" alt="">
+  <div class="install-text"><b data-i18n="installTitle">Pasang KALENDAR MALAYSIA</b>
+    <div class="muted small" data-i18n="installDesc">Akses pantas dari skrin utama, berfungsi luar talian, waktu solat JAKIM sentiasa di tangan.</div>
+    <div class="muted small" id="installManual" hidden></div></div>
+  <div class="install-actions">
+    <button id="btnInstall" class="btn btn-primary btn-sm" data-i18n="install">Pasang</button>
+    <button id="btnInstallLater" class="btn btn-ghost btn-sm" data-i18n="later">Nanti</button>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="js/data.js"></script>
+<script src="js/core.js"></script>
+<script src="js/prayer.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
