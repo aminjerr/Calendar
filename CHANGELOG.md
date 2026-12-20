@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0, 2026-12-20
+- Added personal Payday (Hari Gaji) setting, off by default and stored only on the device. No salary amount is asked.
+- Patterns: government salary (JANM 2026 incl. amendments and 2027), fixed date, month end, first/last working day, weekly and every 2 weeks.
+- Weekend/public-holiday rule: bring forward, keep, or move to the next working day, using the selected state's weekend and holidays.
+- Payday shows as a dashboard countdown, a money marker in the calendar, in Agenda/upcoming, My Events (next 6) and search.
+- Optional custom display label. Service worker cache version bumped.
+
 ## 1.1.1, 2026-12-20
 - Added Cloudflare Web Analytics (cookieless) to measure app traffic.
 - Added a short analytics disclosure in the About section.
