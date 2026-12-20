@@ -1,8 +1,8 @@
 /* KALENDAR MALAYSIA service worker
-   Versi app: 1.0.4
+   Versi app: 1.1.0
    Naikkan VERSION setiap kali index.html dikemas kini. */
 
-const VERSION = '1.0.4';
+const VERSION = '1.1.0';
 const CACHE_PREFIX = 'kalendar-malaysia-';
 const CACHE_NAME = CACHE_PREFIX + 'v' + VERSION;
 
@@ -143,7 +143,7 @@ self.addEventListener('message', event => {
 // Tekan notifikasi peringatan solat akan fokus atau buka semula app.
 self.addEventListener('notificationclick', event => {
   event.notification.close();
-  const targetUrl = new URL('./', self.registration.scope).href;
+  const targetUrl = new URL('./index.html?view=prayer', self.registration.scope).href;
 
   event.waitUntil((async () => {
     const clients = await self.clients.matchAll({
@@ -153,6 +153,9 @@ self.addEventListener('notificationclick', event => {
 
     for (const client of clients) {
       if (client.url.startsWith(self.registration.scope) && 'focus' in client) {
+        if ('navigate' in client) {
+          try { await client.navigate(targetUrl); } catch (error) {}
+        }
         return client.focus();
       }
     }

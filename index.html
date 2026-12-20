@@ -6,6 +6,18 @@
 <title>KALENDAR MALAYSIA, Cuti Umum, Cuti Sekolah & Waktu Solat JAKIM</title>
 <meta name="description" content="Kalendar Malaysia lengkap: cuti umum persekutuan & negeri, cuti sekolah KPM, tarikh Hijri dan waktu solat rasmi JAKIM e-Solat.">
 <meta name="theme-color" content="#0b2a6b">
+<meta name="color-scheme" content="light dark">
+<script>
+/* Tetapkan tema & bahasa sebelum CSS dilukis, elak flash cerah/gelap. */
+try {
+  var _kmS = JSON.parse(localStorage.getItem('km_settings') || '{}');
+  var _kmDark = _kmS.theme === 'dark' || ((_kmS.theme || 'system') === 'system' &&
+    window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme = _kmDark ? 'dark' : 'light';
+  document.documentElement.lang = _kmS.lang === 'en' ? 'en' : 'ms';
+  document.querySelector('meta[name="theme-color"]').content = _kmDark ? '#070d21' : '#0b2a6b';
+} catch (e) { document.documentElement.dataset.theme = 'light'; }
+</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
@@ -370,10 +382,113 @@ html,body{touch-action:pan-y;overscroll-behavior-x:none}
   .view.slide-from-right,.view.slide-from-left{animation:none}
   .view.swipe-snap,.swipe-indicator{transition:none}
 }
+
+/* ===== v1.1.0 refinement layer (UI/UX, iOS, accessibility) =====
+   Overrides only; design identity (navy/amber, green prayer card) unchanged. */
+:root{color-scheme:light}
+[data-theme="dark"]{color-scheme:dark}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow-x:clip;min-height:100dvh}
+.skip-link{position:fixed;left:12px;top:-60px;z-index:200;background:var(--amber);color:#101a33;
+  font-weight:800;padding:10px 14px;border-radius:12px;transition:top .15s ease}
+.skip-link:focus{top:calc(10px + var(--safe-t))}
+.icon-btn{width:44px;height:44px;flex:0 0 auto}
+.btn{min-height:44px}
+.btn-sm{min-height:38px}
+.chip{min-height:40px}
+.seg button{min-height:44px}
+main{padding-top:14px}
+.view{gap:12px}
+.card{padding:15px}
+.hero{align-items:flex-start}
+.hero-date{overflow-wrap:anywhere}
+.hero-badge{overflow-wrap:anywhere;line-height:1.35;max-width:42%}
+#dashCards{align-items:stretch}
+.stat-card{height:100%;display:flex;flex-direction:column}
+.stat-value{overflow-wrap:anywhere}
+.stat-card .count-pill{align-self:flex-start;margin-top:auto}
+.prayer-hero{padding:16px}
+.prayer-hero .next-name{font-size:1.72rem}
+.prayer-hero .next-time{font-size:1.12rem}
+.prayer-hero .countdown{font-size:1rem}
+.prayer-grid{gap:7px}
+.prayer-cell{padding:8px 4px;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.prayer-cell .pn{font-size:.7rem;overflow-wrap:anywhere}
+.prayer-cell .pt{font-size:.92rem}
+.prayer-foot{line-height:1.5}
+.cal-title{font-size:.56rem;line-height:1.16;letter-spacing:0}
+.cal-cell .h{font-size:.67rem}
+.cal-dow{font-size:.74rem}
+@media(max-width:380px){.cal-title{font-size:.52rem}.prayer-cell .pt{font-size:.86rem}
+  .prayer-cell .pn{font-size:.64rem}.hero-badge{max-width:38%;font-size:.74rem;padding:7px 9px}}
+.bottom-nav{min-height:calc(58px + var(--safe-b))}
+.bottom-nav button{min-height:50px;min-width:0}
+.bottom-nav button .nav-label{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bottom-nav button.on{box-shadow:inset 0 2px 0 var(--amber)}
+.drawer{width:min(344px,88vw)}
+.settings-section{border:1px solid var(--line);border-radius:16px;padding:14px 14px 4px;margin:0 0 14px}
+.settings-section>h3{margin:0 0 4px;font-size:.92rem}
+.settings-section .section-note{margin:0 0 12px}
+.settings-summary{background:var(--bg);border:1px solid var(--line);border-radius:13px;
+  padding:10px 12px;font-size:.86rem;line-height:1.5;margin-bottom:12px}
+.notify-status{font-size:.84rem;line-height:1.5;border-radius:13px;padding:10px 12px;margin:0 0 10px;
+  background:var(--bg);border:1px solid var(--line)}
+.notify-status.ok{border-color:var(--green)}
+.notify-status.warn{background:#fff3cd;color:#6b4e00;border-color:#e8cf7a}
+[data-theme="dark"] .notify-status.warn{background:#3a2f05;color:#ffd76a}
+.field input,.field select,.field textarea,.inline-select,.search-row input{font-size:16px}
+.inline-select{min-height:44px;max-width:46vw}
+.toggle-row{min-height:48px}
+.overlay-card{max-height:calc(100dvh - var(--safe-t));overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch}
+.drawer .nav-list,.settings-body{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.table-wrap{overflow:auto;max-height:72dvh;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.prayer-table th{position:sticky;top:0;background:var(--card);z-index:2}
+.prayer-table td:first-child,.prayer-table th:first-child{position:sticky;left:0;background:var(--card);z-index:1}
+.prayer-table th:first-child{z-index:3}
+.prayer-table tr.today-row td:first-child{background:#e8efff}
+[data-theme="dark"] .prayer-table tr.today-row td:first-child{background:#1a2c63}
+.event-title,.event-sub{overflow-wrap:anywhere}
+@media(min-width:720px){
+  #dashCards{grid-template-columns:repeat(4,1fr)}
+  .prayer-grid,.day-prayer{grid-template-columns:repeat(8,1fr)}
+  .card{padding:18px}
+}
+@media(max-width:560px){.grid-2{grid-template-columns:1fr 1fr}}
+@media(orientation:landscape) and (max-height:500px){
+  .install-banner{max-height:calc(100dvh - 24px)}
+  .overlay-card{max-height:100dvh}
+}
+
+/* visual fixes from device screenshots */
+.bottom-nav button{padding-inline:1px}
+.bottom-nav button .nav-label{font-size:clamp(.58rem,2.5vw,.68rem);letter-spacing:-.01em;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.08;text-align:center}
+.hero-badge{white-space:nowrap}
+.count-pill{font-size:.76rem;line-height:1.3}
+.cal-title-wrap{min-width:0}
+.cal-title-wrap h2{font-size:1.28rem;white-space:nowrap;margin:0}
+#calHijriTitle{font-size:.78rem;line-height:1.35}
+#btnToday{white-space:nowrap;padding-inline:12px}
+@media(max-width:430px){
+  .app-header{gap:7px;padding-inline:calc(10px + var(--safe-l)) calc(10px + var(--safe-r))}
+  .brand{gap:7px}
+  .brand img{width:34px;height:34px}
+  .brand-name{font-size:.86rem;letter-spacing:.015em}
+  .brand-sub{font-size:.66rem}
+  .header-actions{gap:5px}
+  .cal-toolbar{gap:6px}
+  .cal-title-wrap h2{font-size:1.14rem}
+}
+@media(max-width:360px){
+  .brand-name{font-size:.8rem}
+  .cal-title-wrap h2{font-size:1.04rem}
+  #btnToday{padding-inline:9px}
+}
 </style>
 </head>
 <body>
-<div id="offlineBar" class="offline-bar" hidden>📴 <span data-i18n="offline">Anda luar talian, data tersimpan dipaparkan.</span></div>
+<a class="skip-link" href="#appMain" data-i18n="skipContent">Langkau ke kandungan</a>
+<div id="offlineBar" class="offline-bar" role="status" aria-live="polite" hidden>📴 <span data-i18n="offline">Anda luar talian, data tersimpan dipaparkan.</span></div>
 
 <header class="app-header">
   <button id="btnMenu" class="icon-btn" aria-label="Menu"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4 7h16M4 12h16M4 17h16'/></svg></button>
@@ -402,36 +517,55 @@ html,body{touch-action:pan-y;overscroll-behavior-x:none}
   <div class="drawer-head"><b data-i18n="settings">Tetapan</b>
     <button class="icon-btn drawer-close" data-close aria-label="Tutup">✕</button></div>
   <div class="settings-body">
-    <label class="field"><span data-i18n="state">Negeri / Wilayah</span>
-      <select id="selState"></select></label>
-    <label class="field"><span data-i18n="zone">Zon Waktu Solat JAKIM</span>
-      <select id="selZone"></select></label>
-    <button id="btnGps" class="btn btn-ghost btn-block">📍 <span data-i18n="gps">Kesan zon terdekat (GPS)</span></button>
-    <p class="muted small" data-i18n="gpsNote">GPS hanya digunakan selepas kebenaran anda dan zon tidak ditukar tanpa pengesahan.</p>
-    <label class="field"><span data-i18n="language">Bahasa / Language</span>
-      <select id="selLang"><option value="ms">Bahasa Melayu</option><option value="en">English</option></select></label>
-    <label class="field"><span data-i18n="theme">Tema</span>
-      <select id="selTheme"><option value="system">Sistem</option><option value="light">Cerah</option><option value="dark">Gelap</option></select></label>
-    <h3 data-i18n="prayerNotify">Peringatan Waktu Solat</h3>
-    <p class="muted small" data-i18n="notifyNote">Peringatan berfungsi semasa aplikasi dibuka / di latar belakang PWA yang disokong. Azan tidak dimainkan secara automatik.</p>
-    <div id="notifyToggles"></div>
-    <button id="btnInstall2" class="btn btn-primary btn-block" hidden>⬇️ <span data-i18n="install">Pasang Aplikasi</span></button>
-
-    <h3 data-i18n="supportApp">Sokong App</h3>
-    <button id="btnDonate" class="donate-card" type="button">
+    <section class="settings-section" aria-labelledby="setLocTitle">
+      <h3 id="setLocTitle" data-i18n="setLocation">Lokasi</h3>
+      <p class="muted small section-note" data-i18n="setLocationNote">Negeri menentukan cuti umum dan kumpulan sekolah. Zon JAKIM menentukan waktu solat. Kedua-duanya boleh berbeza.</p>
+      <div class="settings-summary" id="settingsSummary" aria-live="polite"></div>
+      <label class="field"><span data-i18n="state">Negeri / Wilayah</span>
+        <select id="selState"></select></label>
+      <label class="field"><span data-i18n="zone">Zon Waktu Solat JAKIM</span>
+        <select id="selZone"></select></label>
+      <button id="btnGps" class="btn btn-ghost btn-block" type="button">📍 <span data-i18n="gps">Kesan zon terdekat (GPS)</span></button>
+      <p class="muted small" data-i18n="gpsNote">GPS hanya digunakan selepas kebenaran anda dan zon tidak ditukar tanpa pengesahan.</p>
+    </section>
+    <section class="settings-section" aria-labelledby="setViewTitle">
+      <h3 id="setViewTitle" data-i18n="setDisplay">Paparan</h3>
+      <p class="muted small section-note" data-i18n="setDisplayNote">Bahasa dan tema disimpan dalam peranti ini.</p>
+      <label class="field"><span data-i18n="language">Bahasa / Language</span>
+        <select id="selLang"><option value="ms">Bahasa Melayu</option><option value="en">English</option></select></label>
+      <label class="field"><span data-i18n="theme">Tema</span>
+        <select id="selTheme"><option value="system" data-i18n="themeSystem">Sistem</option><option value="light" data-i18n="themeLight">Cerah</option><option value="dark" data-i18n="themeDark">Gelap</option></select></label>
+    </section>
+    <section class="settings-section" aria-labelledby="setNotifyTitle">
+      <h3 id="setNotifyTitle" data-i18n="prayerNotify">Peringatan Waktu Solat</h3>
+      <p class="muted small section-note" data-i18n="notifyNote">Peringatan berfungsi semasa aplikasi dibuka / di latar belakang PWA yang disokong. Azan tidak dimainkan secara automatik.</p>
+      <p class="notify-status" id="notifyStatus" aria-live="polite"></p>
+      <div id="notifyToggles"></div>
+    </section>
+    <section class="settings-section" aria-labelledby="setAppTitle">
+      <h3 id="setAppTitle" data-i18n="setApp">Aplikasi</h3>
+      <p class="muted small section-note" id="appStatus"></p>
+      <button id="btnInstall2" class="btn btn-primary btn-block" type="button" hidden>⬇️ <span data-i18n="install">Pasang Aplikasi</span></button>
+    </section>
+    <section class="settings-section" aria-labelledby="setSupportTitle">
+      <h3 id="setSupportTitle" data-i18n="supportApp">Sokong App</h3>
+      <button id="btnDonate" class="donate-card" type="button">
       <span class="donate-ico"><svg viewBox='0 0 24 24' fill='currentColor' aria-hidden='true'><path d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/></svg></span>
       <span class="donate-txt"><b data-i18n="donateCardT">Suka KALENDAR MALAYSIA?</b><span data-i18n="donateCardS">App ini percuma. Sumbangan sukarela seikhlas hati membantu sokong pembangunan, data cuti dan penyelenggaraan app.</span></span>
       <span class="donate-go" data-i18n="donateGo">Donate</span>
     </button>
-    <h3 data-i18n="about">Perihal & Sumber Data</h3>
-    <div id="aboutBox" class="muted small"></div>
+    </section>
+    <section class="settings-section" aria-labelledby="setAboutTitle">
+      <h3 id="setAboutTitle" data-i18n="about">Perihal &amp; Sumber Data</h3>
+      <div id="aboutBox" class="muted small"></div>
+    </section>
   </div>
 </aside>
 
-<main id="appMain">
+<main id="appMain" tabindex="-1">
   <!-- DASHBOARD -->
   <section id="view-home" class="view">
-    <div class="hero card" data-shortcut="calendar" role="button" aria-label="Buka Kalendar">
+    <div class="hero card" data-shortcut="calendar" role="button" tabindex="0" aria-label="Buka Kalendar">
       <div>
         <div class="hero-date" id="heroDate">–</div>
         <div class="hero-hijri" id="heroHijri">–</div>
@@ -466,8 +600,8 @@ html,body{touch-action:pan-y;overscroll-behavior-x:none}
         <button id="btnNextMonth" class="icon-btn" aria-label="Bulan seterusnya">›</button>
       </div>
       <div class="seg" id="calModeSeg">
-        <button data-mode="month" class="on" data-i18n="month">Bulan</button>
-        <button data-mode="year" data-i18n="year">Tahun</button>
+        <button data-mode="month" class="on" aria-pressed="true" data-i18n="month">Bulan</button>
+        <button data-mode="year" aria-pressed="false" data-i18n="year">Tahun</button>
       </div>
       <div class="chips" id="filterChips"></div>
       <div id="monthCalendar"></div>
@@ -539,9 +673,9 @@ html,body{touch-action:pan-y;overscroll-behavior-x:none}
 
 <!-- Search overlay -->
 <div id="searchOverlay" class="overlay" hidden>
-  <div class="overlay-card">
+  <div class="overlay-card" role="dialog" aria-modal="true" aria-label="Cari">
     <div class="search-row">
-      <input id="searchInput" type="search" autocomplete="off">
+      <input id="searchInput" type="search" autocomplete="off" enterkeyhint="search" aria-label="Cari">
       <button class="icon-btn" data-close-search aria-label="Tutup">✕</button>
     </div>
     <div id="searchResults"></div>
@@ -591,7 +725,7 @@ html,body{touch-action:pan-y;overscroll-behavior-x:none}
 
 <!-- Event editor -->
 <div id="eventOverlay" class="overlay" hidden>
-  <div class="overlay-card">
+  <div class="overlay-card" role="dialog" aria-modal="true" aria-labelledby="eventFormTitle">
     <div class="card-head"><h2 id="eventFormTitle">Acara</h2>
       <button class="icon-btn" data-close-event aria-label="Tutup">✕</button></div>
     <form id="eventForm">
@@ -610,22 +744,22 @@ html,body{touch-action:pan-y;overscroll-behavior-x:none}
       <div class="grid-2">
         <label class="field"><span data-i18n="evCategory">Kategori</span>
           <select id="evCategory">
-            <option value="personal">Peribadi</option><option value="work">Kerja</option>
-            <option value="family">Keluarga</option><option value="travel">Perjalanan</option>
-            <option value="health">Kesihatan</option><option value="other">Lain-lain</option>
+            <option value="personal" data-i18n="catPersonal">Peribadi</option><option value="work" data-i18n="catWork">Kerja</option>
+            <option value="family" data-i18n="catFamily">Keluarga</option><option value="travel" data-i18n="catTravel">Perjalanan</option>
+            <option value="health" data-i18n="catHealth">Kesihatan</option><option value="other" data-i18n="catOther">Lain-lain</option>
           </select></label>
         <label class="field"><span data-i18n="evRepeat">Ulang</span>
           <select id="evRepeat">
-            <option value="none">Tidak berulang</option><option value="daily">Setiap hari</option>
-            <option value="weekly">Setiap minggu</option><option value="monthly">Setiap bulan</option>
-            <option value="yearly">Setiap tahun</option>
+            <option value="none" data-i18n="repNone">Tidak berulang</option><option value="daily" data-i18n="repDaily">Setiap hari</option>
+            <option value="weekly" data-i18n="repWeekly">Setiap minggu</option><option value="monthly" data-i18n="repMonthly">Setiap bulan</option>
+            <option value="yearly" data-i18n="repYearly">Setiap tahun</option>
           </select></label>
       </div>
       <label class="field"><span data-i18n="evReminder">Peringatan</span>
         <select id="evReminder">
-          <option value="-1">Tiada</option><option value="0">Pada masa acara</option>
-          <option value="15">15 minit sebelum</option><option value="60">1 jam sebelum</option>
-          <option value="1440">1 hari sebelum</option>
+          <option value="-1" data-i18n="remNone">Tiada</option><option value="0" data-i18n="remAt">Pada masa acara</option>
+          <option value="15" data-i18n="rem15">15 minit sebelum</option><option value="60" data-i18n="rem60">1 jam sebelum</option>
+          <option value="1440" data-i18n="remDay">1 hari sebelum</option>
         </select></label>
       <div class="form-actions">
         <button type="button" id="btnDeleteEvent" class="btn btn-danger" hidden data-i18n="delete">Padam</button>
@@ -652,7 +786,7 @@ html,body{touch-action:pan-y;overscroll-behavior-x:none}
   <span class="swipe-label" id="swipeLabel"></span><span class="swipe-dots" id="swipeDots"></span>
 </div>
 
-<div id="toast" class="toast" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
 <script>
 /* ===== data.js (inlined) ===== */
@@ -947,7 +1081,7 @@ const KM_FESTIVALS = [
 ];
 
 const KM_META = {
-  app: 'KALENDAR MALAYSIA', version: '1.0.4', dataUpdated: '2026-12-20',
+  app: 'KALENDAR MALAYSIA', version: '1.1.0', dataUpdated: '2026-12-20',
   years: [2026, 2027],
   sources: [
     ['Hari Kelepasan Am','BKPP, Jabatan Perdana Menteri (kabinet.gov.my), jadual 2026 & 2027; Warta P.U.(B)111/112'],
@@ -1003,7 +1137,9 @@ const KM_CAT_DESC = {
    Friday/Saturday holiday replaced next working day. Fri–Sat replacements are
    labelled 'expected' pending state announcement, except where already
    announced as special holidays in the dataset. */
+let _kmHolCache = null;
 function kmExpandHolidays() {
+  if (_kmHolCache) return _kmHolCache;
   const base = KM_HOLIDAYS.map(([date, ms, en, scope, spec, cat, prov]) => ({
     date, end: date, titleMs: ms, titleEn: en, type: scope, cat,
     states: kmStatesOf(spec), prov: !!prov,
@@ -1057,10 +1193,13 @@ function kmExpandHolidays() {
       });
     }
   }
-  return base.concat(replacements).sort((a, b) => a.date.localeCompare(b.date));
+  _kmHolCache = base.concat(replacements).sort((a, b) => a.date.localeCompare(b.date));
+  return _kmHolCache;
 }
 
+let _kmSchoolCache = null;
 function kmExpandSchool() {
+  if (_kmSchoolCache) return _kmSchoolCache;
   const out = [];
   for (const year of Object.keys(KM_SCHOOL)) {
     const y = KM_SCHOOL[year];
@@ -1083,16 +1222,20 @@ function kmExpandSchool() {
       out.push({ date: s, end: e, type: 'school', cat: 'school', states: kmSchoolStatesOf(spec),
         titleMs: ms, titleEn: en, descMs: y.source, descEn: y.source });
   }
-  return out.sort((a, b) => a.date.localeCompare(b.date));
+  _kmSchoolCache = out.sort((a, b) => a.date.localeCompare(b.date));
+  return _kmSchoolCache;
 }
 
+let _kmFestCache = null;
 function kmExpandFestivals() {
-  return KM_FESTIVALS.map(([date, ms, en, cat, prov]) => ({
+  if (_kmFestCache) return _kmFestCache;
+  _kmFestCache = KM_FESTIVALS.map(([date, ms, en, cat, prov]) => ({
     date, end: date, titleMs: ms, titleEn: en, type: 'festival', cat,
     states: KM_ALL_STATES.slice(), prov: !!prov,
     descMs: KM_CAT_DESC[cat][0] + ' Bukan semestinya cuti umum.',
     descEn: KM_CAT_DESC[cat][1] + ' Not necessarily a public holiday.',
   }));
+  return _kmFestCache;
 }
 
 let _kmCache = null;
@@ -1161,17 +1304,28 @@ function kmHijriLabel(h, lang) {
 function kmPersonalOccurrences(ev, rangeStart, rangeEnd) {
   const out = [];
   const span = Math.max(0, kmDiffDays(ev.start, ev.end));
-  let cur = ev.start, guard = 0;
-  while (cur <= rangeEnd && guard++ < 400) {
+  /* Bulanan/tahunan berlabuh pada hari asal dan di-clamp ke hujung bulan:
+     31 Jan -> 28 Feb -> 31 Mac (bukan hanyut ke 3 Mac, 3 Apr). */
+  const addMonths = (iso, months) => {
+    const d = kmParseISO(iso);
+    const day = d.getUTCDate();
+    const target = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + months, 1));
+    const last = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+    target.setUTCDate(Math.min(day, last));
+    return kmISO(target);
+  };
+  for (let n = 0; n < 1500; n++) {
+    let cur;
+    if (ev.repeat === 'daily') cur = kmAddDays(ev.start, n);
+    else if (ev.repeat === 'weekly') cur = kmAddDays(ev.start, n * 7);
+    else if (ev.repeat === 'monthly') cur = addMonths(ev.start, n);
+    else if (ev.repeat === 'yearly') cur = addMonths(ev.start, n * 12);
+    else cur = ev.start;
+    if (cur > rangeEnd) break;
     const occEnd = kmAddDays(cur, span);
     if (occEnd >= rangeStart) out.push({ ...ev, date: cur, end: occEnd, type: 'personal', cat: 'personal',
       titleMs: ev.title, titleEn: ev.title });
-    if (ev.repeat === 'daily') cur = kmAddDays(cur, 1);
-    else if (ev.repeat === 'weekly') cur = kmAddDays(cur, 7);
-    else if (ev.repeat === 'monthly') { const d = kmParseISO(cur); d.setUTCMonth(d.getUTCMonth() + 1); cur = kmISO(d); }
-    else if (ev.repeat === 'yearly') { const d = kmParseISO(cur); d.setUTCFullYear(d.getUTCFullYear() + 1); cur = kmISO(d); }
-    else break;
-    if (ev.repeat === 'daily' && guard > 370) break;
+    if (!['daily', 'weekly', 'monthly', 'yearly'].includes(ev.repeat)) break;
   }
   return out;
 }
@@ -1195,10 +1349,12 @@ function kmSearch(query, stateCode, personal) {
 }
 
 /* Current Malaysia time parts (Asia/Kuala_Lumpur) regardless of device timezone. */
+let _kmMytFmt = null;
 function kmNowMYT(now) {
-  const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kuala_Lumpur',
+  if (!_kmMytFmt) _kmMytFmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kuala_Lumpur',
     year: 'numeric', month: '2-digit', day: '2-digit',
     hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+  const fmt = _kmMytFmt;
   const p = {};
   for (const part of fmt.formatToParts(now || new Date())) p[part.type] = part.value;
   const iso = `${p.year}-${p.month}-${p.day}`;
@@ -1331,6 +1487,7 @@ let prayerCursor = { ...calCursor };
 const filters = new Set(['federal','state','school','islamic','cultural','personal']);
 const prayerMem = {}; // zone|y-m -> {days,bearing,serverTime,fetchedAt,source,error}
 let deferredInstall = null, lastTickDate = todayMYT(), firedNotify = store.get('fired', {});
+let prayerRenderSeq = 0, dayRenderSeq = 0;
 
 const I18N = {
   ms: { offline:'Anda luar talian, data tersimpan dipaparkan.', settings:'Tetapan', state:'Negeri / Wilayah',
@@ -1382,6 +1539,23 @@ const I18N = {
     outsideData:'Data rasmi tersedia untuk 2026–2027. Tahun lain akan ditambah apabila jadual rasmi diterbitkan.',
     upcomingEmpty:'Tiada acara akan datang dalam tempoh ini.', edit:'Sunting',
     notifyOn:'Peringatan diaktifkan', notifyDenied:'Kebenaran notifikasi ditolak oleh pelayar.',
+    skipContent:'Langkau ke kandungan', menu:'Menu', more:'Lagi',
+    setLocation:'Lokasi', setLocationNote:'Negeri menentukan cuti umum dan kumpulan sekolah. Zon JAKIM menentukan waktu solat. Kedua-duanya boleh berbeza.',
+    setDisplay:'Paparan', setDisplayNote:'Bahasa dan tema disimpan dalam peranti ini.',
+    themeSystem:'Sistem', themeLight:'Cerah', themeDark:'Gelap',
+    setApp:'Aplikasi', appInstalled:'Aplikasi telah dipasang pada skrin utama.',
+    appNotInstalled:'Belum dipasang sebagai aplikasi. Pemasangan adalah pilihan, semua fungsi tetap boleh digunakan dalam pelayar.',
+    notifyGranted:'Status: kebenaran notifikasi diberikan. Peringatan dihantar apabila app dibuka atau PWA aktif di latar belakang yang disokong, bukan jaminan azan latar belakang.',
+    notifyDeniedStatus:'Status: kebenaran notifikasi ditolak. Hidupkan semula dalam tetapan pelayar atau tetapan app peranti untuk menerima peringatan.',
+    notifyDefault:'Status: kebenaran notifikasi belum diminta. Hidupkan mana-mana peringatan di bawah dan benarkan apabila diminta.',
+    notifyUnsupported:'Status: pelayar ini tidak menyokong notifikasi web. Countdown dalam app tetap berfungsi.',
+    notifyIosHint:'Pada iPhone/iPad, pasang app ke skrin utama dahulu, kemudian hidupkan peringatan dari app yang dipasang.',
+    cacheStale:'Gagal mengemas kini, data tersimpan dipaparkan.',
+    catPersonal:'Peribadi', catWork:'Kerja', catFamily:'Keluarga', catTravel:'Perjalanan', catHealth:'Kesihatan', catOther:'Lain-lain',
+    repNone:'Tidak berulang', repDaily:'Setiap hari', repWeekly:'Setiap minggu', repMonthly:'Setiap bulan', repYearly:'Setiap tahun',
+    remNone:'Tiada', remAt:'Pada masa acara', rem15:'15 minit sebelum', rem60:'1 jam sebelum', remDay:'1 hari sebelum',
+    prevMonth:'Bulan sebelum', nextMonth:'Bulan seterusnya', prevDay:'Hari sebelum', nextDay:'Hari seterusnya',
+    toImsakTomorrow:'Baki ke Imsak esok',
   },
   en: { offline:'You are offline, showing saved data.', settings:'Settings', state:'State / Territory',
     zone:'JAKIM Prayer Zone', gps:'Detect nearest zone (GPS)', gpsNote:'GPS is used only with your permission and your zone is never changed without confirmation.',
@@ -1389,7 +1563,7 @@ const I18N = {
     notifyNote:'Reminders work while the app is open / in supported PWA background. Azan is not played automatically.',
     install:'Install App', about:'About & Data Sources', supportApp:'Support the App', donateCardT:'Enjoying KALENDAR MALAYSIA?', donateCardS:'This app is free. A voluntary contribution of any amount helps support development, holiday data and maintenance.', donateGo:'Donate', donateTitle:'Voluntary Contribution', donateSub:'Scan this DuitNow QR with your banking app or e-wallet. You choose the amount.', donateAny:'Any amount', donateNote:'On the same phone? Tap Save QR, then scan it from your gallery inside your banking app. No obligation, every feature stays free.', donateSave:'Save QR', donateShare:'Share', openCalendar:'Open Calendar', swipeHint:'Swipe left / right to change page', close:'Close', weekend:'Weekend', workday:'Working day', upcoming:'Upcoming',
     seeAll:'See All', today:'Today', month:'Month', year:'Year', agenda:'Agenda', addEvent:'Event',
-    holidays:'Public Holidays', school:'KPM School', monthlySchedule:'Monthly Schedule', myEvents:'My Events',
+    holidays:'Holidays', school:'KPM School', monthlySchedule:'Monthly Schedule', myEvents:'My Events',
     eventsNote:'Personal events are stored only on this device and never mixed with official data.',
     evTitle:'Title', evDesc:'Description', evStart:'Start Date', evEnd:'End Date', evAllDay:'All day',
     evStartTime:'Start Time', evEndTime:'End Time', evCategory:'Category', evRepeat:'Repeat', evReminder:'Reminder',
@@ -1432,6 +1606,23 @@ const I18N = {
     outsideData:'Official data covers 2026–2027. Further years will be added when official schedules are published.',
     upcomingEmpty:'No upcoming events in this period.', edit:'Edit',
     notifyOn:'Reminders enabled', notifyDenied:'Notification permission was denied by the browser.',
+    skipContent:'Skip to content', menu:'Menu', more:'More',
+    setLocation:'Location', setLocationNote:'Your state decides public holidays and the school group. The JAKIM zone decides prayer times. They may differ.',
+    setDisplay:'Display', setDisplayNote:'Language and theme are saved on this device.',
+    themeSystem:'System', themeLight:'Light', themeDark:'Dark',
+    setApp:'App', appInstalled:'The app is installed on your home screen.',
+    appNotInstalled:'Not installed as an app yet. Installing is optional, every feature still works in the browser.',
+    notifyGranted:'Status: notification permission granted. Reminders are sent while the app is open or the PWA is active in a supported background, not a guaranteed background azan.',
+    notifyDeniedStatus:'Status: notification permission denied. Turn it back on in your browser or device app settings to receive reminders.',
+    notifyDefault:'Status: notification permission not requested yet. Turn on any reminder below and allow it when asked.',
+    notifyUnsupported:'Status: this browser does not support web notifications. The in-app countdown still works.',
+    notifyIosHint:'On iPhone/iPad, install the app to the home screen first, then enable reminders from the installed app.',
+    cacheStale:'Update failed, showing saved data.',
+    catPersonal:'Personal', catWork:'Work', catFamily:'Family', catTravel:'Travel', catHealth:'Health', catOther:'Other',
+    repNone:'Does not repeat', repDaily:'Every day', repWeekly:'Every week', repMonthly:'Every month', repYearly:'Every year',
+    remNone:'None', remAt:'At event time', rem15:'15 minutes before', rem60:'1 hour before', remDay:'1 day before',
+    prevMonth:'Previous month', nextMonth:'Next month', prevDay:'Previous day', nextDay:'Next day',
+    toImsakTomorrow:'Until tomorrow\'s Imsak',
   },
 };
 const t = k => I18N[S.lang][k] ?? I18N.ms[k] ?? k;
@@ -1517,7 +1708,7 @@ function legendHtml() {
 function chipsHtml() {
   return [['federal',t('federal')],['state',t('stateH')],['school',t('schoolT')],
     ['islamic',t('islamic')],['cultural',t('cultural')],['personal',t('personal')]]
-    .map(([c,l]) => `<button class="chip ${filters.has(c)?'on':''}" data-filter="${c}">${l}</button>`).join('');
+    .map(([c,l]) => `<button class="chip ${filters.has(c)?'on':''}" data-filter="${c}" aria-pressed="${filters.has(c)}">${l}</button>`).join('');
 }
 
 /* ---------- prayer data ---------- */
@@ -1554,17 +1745,19 @@ function prayerCellsHtml(day, nextKey) {
   const ramadan = h && h.m === 9;
   return KM_PRAYER_FIELDS.map(([key, ms, en, oblig]) => {
     const keyCls = ramadan && ['imsak','fajr','maghrib'].includes(key) ? ' ramadan-key' : '';
-    return `<div class="prayer-cell ${key===nextKey?'next':''}${keyCls}">
+    return `<div class="prayer-cell ${key===nextKey?'next':''}${keyCls}" data-prayer-key="${key}">
       <div class="pn">${S.lang==='en'?en:ms}${oblig?'':' ·'}</div>
       <div class="pt">${day[key] || t('notProvided')}</div></div>`;
   }).join('');
 }
 async function renderPrayerWidget(el, big) {
   if (!el) return;
-  el.innerHTML = `<div class="prayer-error"><b>🕌 ${zoneLabel()}</b><p class="muted">${t('loading')}</p></div>`;
+  const seq = ++prayerRenderSeq, zoneAtStart = S.zone;
+  el.innerHTML = `<div class="prayer-error" role="status"><b>🕌 ${zoneLabel()}</b><p class="muted">${t('loading')}</p></div>`;
   const now = kmNowMYT();
   const { day, rec } = await prayerDay(now.iso);
   const tomorrow = await prayerDay(kmAddDays(now.iso, 1));
+  if (seq !== prayerRenderSeq || zoneAtStart !== S.zone) return; /* zon bertukar semasa fetch */
   if (!day) {
     el.innerHTML = `<div class="prayer-error"><b>🕌 ${zoneLabel()}</b>
       <p>${t('prayerFail')}</p><p class="muted small">${t('prayerFailNote')}</p>
@@ -1573,40 +1766,58 @@ async function renderPrayerWidget(el, big) {
   }
   const np = kmNextPrayer(day, tomorrow.day, now.pseudo);
   const h = kmHijriFromJakim(day.hijri) || kmHijri(now.iso);
-  el.innerHTML = `<div class="prayer-hero" ${el.id==='prayerWidget'?'data-shortcut="prayer" role="button" aria-label="Waktu Solat"':''}>
+  el.innerHTML = `<div class="prayer-hero" ${el.id==='prayerWidget'?`data-shortcut="prayer" role="button" tabindex="0" aria-label="${t('prayer')}"`:''}>
     <div class="loc">🕌 ${esc(zoneLabel())}</div>
     <div class="small" style="opacity:.9">${fmtDate(now.iso, true)} · ${kmHijriLabel(h, S.lang)}${h && h.official ? '' : ' *'}</div>
     <div class="next-label">${t('nextPrayer')}</div>
-    <div class="next-name" id="nextPrayerName">${np.next ? (S.lang==='en'?np.next.en:np.next.ms) : '–'}</div>
-    <div class="next-time" id="nextPrayerTime">${np.next ? np.next.time : ''}</div>
-    <div class="countdown">${t('countdown')}: <span id="prayerCountdown">--:--:--</span></div>
-    ${np.current ? `<div class="cur">${t('nowPrayer')}: ${S.lang==='en'?np.current.en:np.current.ms} (${np.current.time})</div>` : ''}
+    <div class="next-name next-prayer-name">${np.next ? (S.lang==='en'?np.next.en:np.next.ms) : '–'}</div>
+    <div class="next-time next-prayer-time">${np.next ? np.next.time : ''}</div>
+    <div class="countdown">${t('countdown')}: <span class="prayer-countdown">--:--:--</span></div>
+    <div class="cur current-prayer">${np.current ? `${t('nowPrayer')}: ${S.lang==='en'?np.current.en:np.current.ms} (${np.current.time})` : ''}</div>
     <div class="prayer-grid">${prayerCellsHtml(day, np.next && np.next.date === now.iso ? np.next.key : null)}</div>
     <div class="prayer-foot">${t('dailyTimes')} · ${t('sourceJakim')} (${S.zone}) ·
-      ${rec.source === 'cache' ? `${t('cached')} · ` : ''}${t('updated')}: ${rec.fetchedAt ? new Date(rec.fetchedAt).toLocaleString(S.lang==='en'?'en-MY':'ms-MY') : '–'}
+      ${rec.source === 'cache' ? `${t('cached')}${rec.error ? ' · ' + t('cacheStale') : ''} · ` : ''}${t('updated')}: ${rec.fetchedAt ? new Date(rec.fetchedAt).toLocaleString(S.lang==='en'?'en-MY':'ms-MY') : '–'}
       <br><span style="opacity:.85">· = ${t('extra')} (Imsak, Syuruk, Dhuha)</span></div>
   </div>`;
   tickCountdown();
 }
 function tickCountdown() {
-  const el = $('prayerCountdown'); if (!el) return;
+  const els = document.querySelectorAll('.prayer-countdown');
   const now = kmNowMYT();
   const y = +now.iso.slice(0,4), m = +now.iso.slice(5,7) - 1;
   const rec = prayerMem[`${S.zone}|${y}-${m}`];
   const day = rec && rec.days[now.iso];
-  if (!day) return;
+  if (!day) {
+    const r0 = $('ramadanCountdown');
+    if (r0 && r0.dataset.target) {
+      const rs = Math.max(0, Math.floor((+r0.dataset.target - now.pseudo) / 1000));
+      r0.textContent = `${String(Math.floor(rs/3600)).padStart(2,'0')}:` +
+        `${String(Math.floor(rs%3600/60)).padStart(2,'0')}:${String(rs%60).padStart(2,'0')}`;
+    }
+    return;
+  }
   const tIso = kmAddDays(now.iso, 1);
   const rec2 = prayerMem[`${S.zone}|${+tIso.slice(0,4)}-${+tIso.slice(5,7)-1}`];
   const np = kmNextPrayer(day, rec2 && rec2.days[tIso], now.pseudo);
-  if (!np.next) { el.textContent = '--:--:--'; return; }
+  if (!np.next) { els.forEach(e => e.textContent = '--:--:--'); return; }
   let s = Math.max(0, Math.floor((np.next.at - now.pseudo) / 1000));
   const hh = String(Math.floor(s/3600)).padStart(2,'0'), mm = String(Math.floor(s%3600/60)).padStart(2,'0'), ss = String(s%60).padStart(2,'0');
-  el.textContent = `${hh}:${mm}:${ss}`;
-  const nameEl = $('nextPrayerName'), timeEl = $('nextPrayerTime');
-  if (nameEl) nameEl.textContent = S.lang === 'en' ? np.next.en : np.next.ms;
-  if (timeEl) timeEl.textContent = np.next.time;
+  els.forEach(e => e.textContent = `${hh}:${mm}:${ss}`);
+  document.querySelectorAll('.next-prayer-name').forEach(e =>
+    e.textContent = S.lang === 'en' ? np.next.en : np.next.ms);
+  document.querySelectorAll('.next-prayer-time').forEach(e => e.textContent = np.next.time);
+  document.querySelectorAll('.current-prayer').forEach(e => e.textContent = np.current
+    ? `${t('nowPrayer')}: ${S.lang==='en'?np.current.en:np.current.ms} (${np.current.time})` : '');
+  /* highlight sel bergerak sendiri apabila masuk waktu baharu, tanpa re-render penuh */
+  document.querySelectorAll('.prayer-hero .prayer-cell[data-prayer-key]').forEach(c => {
+    c.classList.toggle('next', np.next.date === now.iso && c.dataset.prayerKey === np.next.key);
+  });
   const rEl = $('ramadanCountdown');
-  if (rEl) rEl.textContent = `${hh}:${mm}:${ss}`;
+  if (rEl && rEl.dataset.target) {
+    const rs = Math.max(0, Math.floor((+rEl.dataset.target - now.pseudo) / 1000));
+    rEl.textContent = `${String(Math.floor(rs/3600)).padStart(2,'0')}:` +
+      `${String(Math.floor(rs%3600/60)).padStart(2,'0')}:${String(rs%60).padStart(2,'0')}`;
+  }
 }
 
 /* ---------- calendar rendering ---------- */
@@ -1733,6 +1944,7 @@ function monthGridHtml(y, m, compact) {
     while (d <= end) { (byDate[d] ||= []).push(e); d = kmAddDays(d, 1); }
   }
   const weekend = kmState(S.state)[3];
+  const todayIso = todayMYT();
   let h = `<div class="cal-grid${compact ? ' compact' : ''}">` + DOW_S[S.lang].map((d, i) => {
     const we = weekend === 'SS' ? (i === 0 || i === 6) : (i === 5 || i === 6);
     return `<div class="cal-dow ${we?'we':''}">${d}</div>`;
@@ -1757,7 +1969,8 @@ function monthGridHtml(y, m, compact) {
     const ariaEvents = evs.filter(e => e.type !== 'personal')
       .map(e => evTitle(e)).join(', ');
     h += `<button class="cal-cell ${labelEv?'has-label':''} ${labelLong?'has-label-long':''} ${d.getUTCMonth()!==m?'out':''} ${isHoliday?'holiday':''} ${isSchool?'school':''}
-      ${iso===todayMYT()?'today':''} ${iso===selectedDate?'selected':''}" data-date="${iso}"
+      ${iso===todayIso?'today':''} ${iso===selectedDate?'selected':''}" data-date="${iso}"
+      ${iso===todayIso?'aria-current="date"':''} aria-pressed="${iso===selectedDate}"
       aria-label="${esc(fmtDate(iso, true) + (ariaEvents ? ', ' + ariaEvents : ''))}">
       <span class="cal-top"><span class="g">${d.getUTCDate()}</span>${iconHtml}</span>
       ${compact ? '' : `<span class="h">${hijri ? hijri.d + ' ' + (S.lang==='en'?KM_HIJRI_MONTHS_EN:KM_HIJRI_MONTHS_MS)[hijri.m-1].slice(0,3) : ''}</span>`}
@@ -1772,8 +1985,8 @@ function renderCalendar() {
   $('calTitle').textContent = `${MONTHS[S.lang][m]} ${y}`;
   const h1 = kmHijri(kmISO(new Date(Date.UTC(y, m, 1))));
   const h2 = kmHijri(kmISO(new Date(Date.UTC(y, m + 1, 0))));
-  $('calHijriTitle').textContent = h1 && h2
-    ? `${kmHijriLabel(h1, S.lang)} – ${kmHijriLabel(h2, S.lang)}` : '';
+  const hShort = h => h ? `${h.d} ${(S.lang==='en'?KM_HIJRI_MONTHS_EN:KM_HIJRI_MONTHS_MS)[h.m-1].slice(0,3)} ${h.y}H` : '';
+  $('calHijriTitle').textContent = h1 && h2 ? `${hShort(h1)} – ${hShort(h2)}` : '';
   $('filterChips').innerHTML = chipsHtml();
   $('legendCal').innerHTML = legendHtml();
   $('monthCalendar').hidden = calMode !== 'month';
@@ -1794,9 +2007,9 @@ function renderCalendar() {
       let cells = '<i></i>'.repeat(off);
       for (let d = 1; d <= dim; d++) {
         const iso = kmISO(new Date(Date.UTC(y, mm, d)));
-        cells += `<i class="${hol.has(iso)?'hol':''} ${sch.has(iso)?'sch':''} ${iso===todayMYT()?'tod':''}">${d}</i>`;
+        cells += `<i class="${hol.has(iso)?'hol':''} ${sch.has(iso)?'sch':''} ${iso===todayMYT()?'tod':''}" aria-hidden="true">${d}</i>`;
       }
-      return `<button class="mini-month" data-month="${mm}"><b>${MONTHS[S.lang][mm]}</b>
+      return `<button class="mini-month" data-month="${mm}" aria-label="${MONTHS[S.lang][mm]} ${y}"><b>${MONTHS[S.lang][mm]}</b>
         <span class="mini-grid">${cells}</span></button>`;
     }).join('') + '</div>';
   }
@@ -1837,13 +2050,16 @@ async function renderDayDetail() {
 /* Day view popup: press any date (calendar, mini calendar, event rows, search) */
 let popupDate = null;
 async function openDayPopup(iso) {
+  const seq = ++dayRenderSeq;
   popupDate = iso;
   selectedDate = iso;
   calCursor = { y: +iso.slice(0,4), m: +iso.slice(5,7) - 1 };
   $('dayPopupTitle').textContent = fmtDate(iso, true);
   $('dayPopupBody').innerHTML = `<p class="muted">${t('loading')}</p>`;
   $('dayOverlay').hidden = false;
-  $('dayPopupBody').innerHTML = await dayDetailHtml(iso, false);
+  const html = await dayDetailHtml(iso, false);
+  if (seq !== dayRenderSeq || popupDate !== iso) return;
+  $('dayPopupBody').innerHTML = html;
   if (view === 'calendar') renderCalendar();
 }
 function closeDayPopup() { $('dayOverlay').hidden = true; popupDate = null; }
@@ -1971,14 +2187,18 @@ async function renderRamadan() {
   let countdownHtml = '';
   if (day) {
     const now = kmNowMYT();
-    const toPseudo = hhmm => { const [a,b] = hhmm.split(':').map(Number);
-      const d = kmParseISO(today); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), a, b); };
+    const toPseudo = (iso, hhmm) => { const [a,b] = hhmm.split(':').map(Number);
+      const d = kmParseISO(iso); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), a, b); };
     let label, target;
-    if (day.imsak && toPseudo(day.imsak) > now.pseudo) { label = t('toImsak'); target = toPseudo(day.imsak); }
-    else if (toPseudo(day.maghrib) > now.pseudo) { label = t('toBerbuka'); target = toPseudo(day.maghrib); }
+    if (day.imsak && toPseudo(today, day.imsak) > now.pseudo) { label = t('toImsak'); target = toPseudo(today, day.imsak); }
+    else if (toPseudo(today, day.maghrib) > now.pseudo) { label = t('toBerbuka'); target = toPseudo(today, day.maghrib); }
+    else {
+      const tom = await prayerDay(kmAddDays(today, 1));
+      if (tom.day && tom.day.imsak) { label = t('toImsakTomorrow'); target = toPseudo(kmAddDays(today, 1), tom.day.imsak); }
+    }
     if (target) {
-      let s = Math.floor((target - now.pseudo) / 1000);
-      countdownHtml = `<div class="countdown">${label}: <span id="ramadanCountdown">${
+      let s = Math.max(0, Math.floor((target - now.pseudo) / 1000));
+      countdownHtml = `<div class="countdown">${label}: <span id="ramadanCountdown" data-target="${target}">${
         String(Math.floor(s/3600)).padStart(2,'0')}:${String(Math.floor(s%3600/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}</span></div>`;
     }
   }
@@ -2012,15 +2232,23 @@ const NAV = [['home','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
   ['prayer','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>'],['ramadan','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3"/><path d="M8.5 6h7l1.7 4v7l-1.7 4h-7L6.8 17V10z"/><path d="M12 10v7M9.5 21h5"/></svg>'],['events','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z"/></svg>']];
 function renderNav() {
   $('navList').innerHTML = NAV.map(([v, icon]) =>
-    `<button class="nav-item ${view===v?'on':''}" data-go="${v}"><span class="ni">${icon}</span>${t(v)}</button>`).join('');
+    `<button class="nav-item ${view===v?'on':''}" data-go="${v}" ${view===v?'aria-current="page"':''}><span class="ni">${icon}</span>${t(v)}</button>`).join('');
+  const inMore = ['prayer','ramadan','events'].includes(view);
   $('bottomNav').innerHTML = NAV.slice(0, 5).map(([v, icon]) =>
-    `<button class="${view===v?'on':''}" data-go="${v}"><span class="ni">${icon}</span>${t(v)}</button>`).join('') +
-    `<button data-open-left><span class="ni"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><rect x='4' y='4' width='7' height='7' rx='1.5'/><rect x='13' y='4' width='7' height='7' rx='1.5'/><rect x='4' y='13' width='7' height='7' rx='1.5'/><rect x='13' y='13' width='7' height='7' rx='1.5'/></svg></span>${S.lang==='en'?'More':'Lagi'}</button>`;
+    `<button class="${view===v?'on':''}" data-go="${v}" ${view===v?'aria-current="page"':''}><span class="ni">${icon}</span><span class="nav-label">${t(v)}</span></button>`).join('') +
+    `<button data-open-left class="${inMore?'on':''}" ${inMore?'aria-current="page"':''} aria-haspopup="true"><span class="ni"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><rect x='4' y='4' width='7' height='7' rx='1.5'/><rect x='13' y='4' width='7' height='7' rx='1.5'/><rect x='4' y='13' width='7' height='7' rx='1.5'/><rect x='13' y='13' width='7' height='7' rx='1.5'/></svg></span><span class="nav-label">${t('more')}</span></button>`;
   $('drawerStateLabel').textContent = `${stateName(S.state)} · ${zoneLabel()}`;
   $('drawerFoot').textContent = `${KM_META.app} v${KM_META.version} · ${t('updated')} ${KM_META.dataUpdated}`;
 }
 function go(v, keepDrawer) {
+  if (!NAV.some(([name]) => name === v)) v = 'home';
   view = v;
+  try {
+    if (/^https?:$/.test(location.protocol)) {
+      const u = new URL(location.href);
+      if (u.searchParams.get('view') !== v) { u.searchParams.set('view', v); history.replaceState(null, '', u); }
+    }
+  } catch (e) {}
   for (const [name] of NAV) $('view-' + name).hidden = name !== v;
   renderNav(); if (!keepDrawer) closeDrawers();
   window.scrollTo({ top: 0 });
@@ -2038,7 +2266,7 @@ function showSwipeIndicator(index, label, duration) {
   const el = $('swipeIndicator'); if (!el) return;
   const idx = Math.min(NAV.length - 1, Math.max(0, index == null ? pageIndex() : index));
   const [name, icon] = NAV[idx];
-  $('swipeLabel').textContent = label || `${icon} ${t(name)} · ${idx + 1}/${NAV.length}`;
+  $('swipeLabel').textContent = label || `${t(name)} · ${idx + 1}/${NAV.length}`;
   $('swipeDots').innerHTML = NAV.map((_, i) => `<i class="${i === idx ? 'on' : ''}"></i>`).join('');
   el.classList.add('show');
   clearTimeout(swipeIndicatorTimer);
@@ -2157,14 +2385,25 @@ function setupSwipeNavigation() {
   document.addEventListener('pointercancel', finish);
 }
 
+function syncDrawerA11y() {
+  const desktop = window.matchMedia && window.matchMedia('(min-width:1024px)').matches;
+  for (const id of ['drawerLeft', 'drawerRight']) {
+    const el = $(id);
+    const visible = el.classList.contains('open') || (desktop && id === 'drawerLeft');
+    el.setAttribute('aria-hidden', visible ? 'false' : 'true');
+    if ('inert' in el) el.inert = !visible;
+  }
+}
 function openDrawer(side) {
   closeDrawers();
   $(side === 'left' ? 'drawerLeft' : 'drawerRight').classList.add('open');
   $('scrim').hidden = false;
+  syncDrawerA11y();
 }
 function closeDrawers() {
   $('drawerLeft').classList.remove('open'); $('drawerRight').classList.remove('open');
   $('scrim').hidden = true;
+  syncDrawerA11y();
 }
 
 /* ---------- settings ---------- */
@@ -2176,13 +2415,46 @@ function applyTheme() {
 }
 function applyLang() {
   document.documentElement.lang = S.lang;
+  document.title = S.lang === 'en'
+    ? 'KALENDAR MALAYSIA, Public Holidays, School Breaks & JAKIM Prayer Times'
+    : 'KALENDAR MALAYSIA, Cuti Umum, Cuti Sekolah & Waktu Solat JAKIM';
+  $('btnMenu').setAttribute('aria-label', t('menu'));
+  $('btnSearch').setAttribute('aria-label', t('search'));
+  $('btnSettings').setAttribute('aria-label', t('settings'));
+  $('searchInput').setAttribute('aria-label', t('search'));
+  $('btnPrevMonth').setAttribute('aria-label', t('prevMonth'));
+  $('btnNextMonth').setAttribute('aria-label', t('nextMonth'));
+  $('btnDayPrev').setAttribute('aria-label', t('prevDay'));
+  $('btnDayNext').setAttribute('aria-label', t('nextDay'));
+  document.querySelectorAll('.drawer-close,[data-close-search],[data-close-day],[data-close-donate],[data-close-event]')
+    .forEach(b => b.setAttribute('aria-label', t('close')));
   document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
   $('searchInput').placeholder = t('searchPh');
   $('selLang').value = S.lang; $('selTheme').value = S.theme;
   $('aboutBox').innerHTML = KM_META.sources.map(([a, b]) => `<div><b>${esc(a)}:</b> ${esc(b)}</div>`).join('') +
     `<div style="margin-top:6px">${KM_META.app} v${KM_META.version} · ${t('outsideData')}</div>`;
   updateInstallUI();
+  updateSettingsSummary();
+  updateNotifyStatus();
   renderNav();
+}
+function updateSettingsSummary() {
+  const el = $('settingsSummary'); if (!el) return;
+  const z = kmZone(S.zone);
+  el.innerHTML = `<b>${esc(stateName(S.state))}</b> · ${t('group')} ${kmState(S.state)[4]}<br>` +
+    `<b>${esc(S.zone)}</b>, ${esc(z[2])}`;
+}
+function updateNotifyStatus() {
+  const el = $('notifyStatus'); if (!el) return;
+  const ctx = installContext();
+  let msg, cls = '';
+  if (!('Notification' in window)) { msg = t('notifyUnsupported'); cls = 'warn'; }
+  else if (Notification.permission === 'granted') { msg = t('notifyGranted'); cls = 'ok'; }
+  else if (Notification.permission === 'denied') { msg = t('notifyDeniedStatus'); cls = 'warn'; }
+  else msg = t('notifyDefault');
+  if (ctx.isiOS && !isInstalledApp()) msg += ' ' + t('notifyIosHint');
+  el.textContent = msg;
+  el.className = 'notify-status' + (cls ? ' ' + cls : '');
 }
 function buildSettings() {
   $('selState').innerHTML = KM_STATES.map(s =>
@@ -2198,6 +2470,8 @@ function buildSettings() {
      <input type="checkbox" data-notify="${key}" ${S.notify[key]?'checked':''}></label>`).join('');
   for (const id of ['selHolidayYear','selSchoolYear'])
     $(id).innerHTML = KM_META.years.map(y => `<option ${y===2026?'selected':''}>${y}</option>`).join('');
+  updateSettingsSummary();
+  updateNotifyStatus();
 }
 
 /* ---------- personal event form ---------- */
@@ -2224,7 +2498,7 @@ function closeEventForm() { $('eventOverlay').hidden = true; }
 async function ensureNotifyPermission() {
   if (!('Notification' in window)) return false;
   if (Notification.permission === 'granted') return true;
-  if (Notification.permission === 'denied') { toast(t('notifyDenied')); return false; }
+  if (Notification.permission === 'denied') { toast(t('notifyDenied')); updateNotifyStatus(); return false; }
   return (await Notification.requestPermission()) === 'granted';
 }
 function notify(title, body) {
@@ -2236,11 +2510,21 @@ function notify(title, body) {
 }
 async function checkReminders() {
   const now = kmNowMYT();
+  /* buang rekod peringatan lama supaya storan tidak membesar tanpa had */
+  let pruned = false;
+  for (const k of Object.keys(firedNotify)) {
+    const m = /(\d{4}-\d{2}-\d{2})/.exec(k);
+    if (m && kmDiffDays(m[1], now.iso) > 7) { delete firedNotify[k]; pruned = true; }
+  }
+  if (pruned) store.set('fired', firedNotify);
   const { day } = await prayerDay(now.iso);
   if (day) for (const [key, ms, en, oblig] of KM_PRAYER_FIELDS) {
     if (!oblig || !S.notify[key]) continue;
     const fireKey = `${now.iso}|${key}`;
-    if (day[key] === now.hhmmss.slice(0, 5) && !firedNotify[fireKey]) {
+    const [ph, pm] = day[key].split(':').map(Number);
+    const d0 = kmParseISO(now.iso);
+    const atPseudo = Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth(), d0.getUTCDate(), ph, pm);
+    if (now.pseudo >= atPseudo && now.pseudo - atPseudo < 120000 && !firedNotify[fireKey]) {
       firedNotify[fireKey] = 1; store.set('fired', firedNotify);
       notify(`🕌 ${S.lang==='en'?en:ms} ${day[key]}`, `${zoneLabel()} · ${t('sourceJakim')}`);
     }
@@ -2253,7 +2537,7 @@ async function checkReminders() {
         return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), hh, mm); })();
       const fireAt = startPseudo - ev.reminder * 60000;
       const fireKey = `ev|${ev.id}|${occ.date}|${ev.reminder}`;
-      if (Math.abs(now.pseudo - fireAt) < 30000 && !firedNotify[fireKey]) {
+      if (now.pseudo >= fireAt && now.pseudo - fireAt < 120000 && !firedNotify[fireKey]) {
         firedNotify[fireKey] = 1; store.set('fired', firedNotify);
         notify(`⭐ ${ev.title}`, fmtDate(occ.date, true));
       }
@@ -2307,6 +2591,9 @@ function updateInstallUI() {
   $('btnInstall').textContent = t('install');
   const settingsBtn = $('btnInstall2');
   settingsBtn.hidden = installed;
+  const appStatus = $('appStatus');
+  if (appStatus) appStatus.textContent = (installed ? t('appInstalled') : t('appNotInstalled')) +
+    ` ${KM_META.app} v${KM_META.version}.`;
   const settingsLabel = settingsBtn.querySelector('[data-i18n="install"]');
   if (settingsLabel)
     settingsLabel.textContent = deferredInstall ? t('install') : t('installHow');
@@ -2404,7 +2691,7 @@ function init() {
     }
     const mm = e.target.closest('[data-month]');
     if (mm) { calCursor.m = +mm.dataset.month; calMode = 'month';
-      document.querySelectorAll('#calModeSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === 'month'));
+      document.querySelectorAll('#calModeSeg button').forEach(b => { b.classList.toggle('on', b.dataset.mode === 'month'); b.setAttribute('aria-pressed', b.dataset.mode === 'month'); });
       renderCalendar(); return; }
     if (e.target.closest('[data-retry-prayer]')) {
       for (const k of Object.keys(prayerMem)) delete prayerMem[k];
@@ -2420,7 +2707,7 @@ function init() {
     calCursor = { y: +selectedDate.slice(0,4), m: +selectedDate.slice(5,7) - 1 }; renderCalendar(); };
   document.querySelectorAll('#calModeSeg button').forEach(b => b.onclick = () => {
     calMode = b.dataset.mode;
-    document.querySelectorAll('#calModeSeg button').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('#calModeSeg button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
     renderCalendar();
   });
   $('selHolidayYear').onchange = renderHolidays;
@@ -2428,7 +2715,7 @@ function init() {
   $('btnPrevPrayerMonth').onclick = () => { prayerCursor.m--; if (prayerCursor.m < 0) { prayerCursor.m = 11; prayerCursor.y--; } renderPrayerPage(); };
   $('btnNextPrayerMonth').onclick = () => { prayerCursor.m++; if (prayerCursor.m > 11) { prayerCursor.m = 0; prayerCursor.y++; } renderPrayerPage(); };
   $('selState').onchange = e => { S.state = e.target.value; saveSettings(); buildSettings(); go(view, true); };
-  $('selZone').onchange = e => { S.zone = e.target.value; saveSettings(); go(view, true); };
+  $('selZone').onchange = e => { S.zone = e.target.value; saveSettings(); updateSettingsSummary(); go(view, true); };
   $('selLang').onchange = e => { S.lang = e.target.value; saveSettings(); buildSettings(); applyLang(); go(view, true); };
   $('selTheme').onchange = e => { S.theme = e.target.value; saveSettings(); applyTheme(); };
   if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)')
@@ -2436,7 +2723,7 @@ function init() {
   $('notifyToggles').addEventListener('change', async e => {
     const key = e.target.dataset.notify; if (!key) return;
     if (e.target.checked && !(await ensureNotifyPermission())) { e.target.checked = false; return; }
-    S.notify[key] = e.target.checked; saveSettings();
+    S.notify[key] = e.target.checked; saveSettings(); updateNotifyStatus();
     if (e.target.checked) toast(t('notifyOn'));
   });
   $('btnGps').onclick = () => {
@@ -2458,12 +2745,16 @@ function init() {
     setTimeout(() => $('searchInput').focus(), 50); };
   document.querySelector('[data-close-search]').onclick = () => $('searchOverlay').hidden = true;
   $('searchOverlay').addEventListener('click', e => { if (e.target.id === 'searchOverlay') e.target.hidden = true; });
+  let searchTimer = null;
   $('searchInput').addEventListener('input', e => {
     const q = e.target.value;
-    if (!q.trim()) { $('searchResults').innerHTML = ''; return; }
-    const res = kmSearch(q, S.state, personal);
-    $('searchResults').innerHTML = res.length ? res.map(x => eventRow(x, true)).join('')
-      : `<p class="empty">${t('noResults')}</p>`;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      if (!q.trim()) { $('searchResults').innerHTML = ''; return; }
+      const res = kmSearch(q, S.state, personal);
+      $('searchResults').innerHTML = res.length ? res.map(x => eventRow(x, true)).join('')
+        : `<p class="empty">${t('noResults')}</p>`;
+    }, 120);
   });
   $('searchResults').addEventListener('click', () => $('searchOverlay').hidden = true);
   /* day popup */
@@ -2476,7 +2767,11 @@ function init() {
     setTimeout(() => $('dayDetailCard').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); };
   $('btnDayAddEvent').onclick = () => { const d = popupDate || selectedDate; closeDayPopup(); openEventForm(null, d); };
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { closeDayPopup(); closeDonate(); $('searchOverlay').hidden = true; }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches &&
+        e.target.matches('[data-shortcut][role="button"]')) {
+      e.preventDefault(); e.target.click(); return;
+    }
+    if (e.key === 'Escape') { closeDayPopup(); closeDonate(); closeDrawers(); $('searchOverlay').hidden = true; }
     if (!$('dayOverlay').hidden && popupDate) {
       if (e.key === 'ArrowLeft') openDayPopup(kmAddDays(popupDate, -1));
       if (e.key === 'ArrowRight') openDayPopup(kmAddDays(popupDate, 1));
@@ -2517,22 +2812,72 @@ function init() {
   $('btnInstallLater').onclick = () => { S.installDismissedAt = Date.now(); saveSettings();
     $('installBanner').hidden = true; };
   const setOffline = () => $('offlineBar').hidden = navigator.onLine;
-  window.addEventListener('online', setOffline); window.addEventListener('offline', setOffline);
+  let lastPrayerRefresh = Date.now();
+  const refreshPrayerIfStale = force => {
+    if (!navigator.onLine) return;
+    if (!force && Date.now() - lastPrayerRefresh < 30 * 60000) return;
+    lastPrayerRefresh = Date.now();
+    for (const k of Object.keys(prayerMem)) if (k.startsWith(S.zone + '|')) delete prayerMem[k];
+    if (view === 'home') renderPrayerWidget($('prayerWidget'));
+    else if (view === 'prayer') renderPrayerPage();
+    else if (view === 'ramadan') renderRamadan();
+  };
+  window.addEventListener('online', () => { setOffline(); refreshPrayerIfStale(true); });
+  window.addEventListener('offline', setOffline);
   setOffline(); maybeShowInstall();
-  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol))
-    navigator.serviceWorker.register('sw.js').then(reg => reg.update()).catch(() => {});
+  let swReg = null, lastSwUpdate = 0;
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController) return;
+      try {
+        if (sessionStorage.getItem('km_sw_reloaded')) return;
+        sessionStorage.setItem('km_sw_reloaded', '1');
+      } catch (e) {}
+      location.reload();
+    });
+    navigator.serviceWorker.register('sw.js')
+      .then(reg => { swReg = reg; lastSwUpdate = Date.now(); return reg.update(); })
+      .catch(() => {});
+  }
   /* timers: 1s countdown, midnight rollover, reminders */
-  setInterval(() => {
-    tickCountdown();
+  const checkDateRollover = () => {
     const today = todayMYT();
-    if (today !== lastTickDate) { lastTickDate = today; selectedDate = today; go(view); }
-  }, 1000);
+    if (today === lastTickDate) return false;
+    lastTickDate = today; selectedDate = today;
+    calCursor = { y: +today.slice(0, 4), m: +today.slice(5, 7) - 1 };
+    prayerCursor = { ...calCursor };
+    go(view);
+    return true;
+  };
+  setInterval(() => { tickCountdown(); checkDateRollover(); }, 1000);
   setInterval(checkReminders, 20000);
+  /* tab/app kembali aktif selepas lama di latar belakang */
+  const onResume = () => {
+    if (document.visibilityState && document.visibilityState !== 'visible') return;
+    tickCountdown();
+    if (!checkDateRollover()) refreshPrayerIfStale(false);
+    checkReminders();
+    updateNotifyStatus();
+    if (swReg && Date.now() - lastSwUpdate > 3600000) {
+      lastSwUpdate = Date.now(); swReg.update().catch(() => {});
+    }
+  };
+  document.addEventListener('visibilitychange', onResume);
+  window.addEventListener('focus', onResume);
+  window.addEventListener('pageshow', onResume);
+  window.addEventListener('resize', syncDrawerA11y);
+  syncDrawerA11y();
   setupSwipeNavigation();
-  go('home');
+  let initialView = 'home';
+  try {
+    const qv = new URLSearchParams(location.search).get('view');
+    if (qv && NAV.some(([name]) => name === qv)) initialView = qv;
+  } catch (e) {}
+  go(initialView);
   if (!S.swipeHintSeen) setTimeout(() => {
     if (!S.swipeHintSeen && $('installBanner').hidden)
-      showSwipeIndicator(0, `👈 ${t('swipeHint')} 👉`, 2800);
+      showSwipeIndicator(pageIndex(), `👈 ${t('swipeHint')} 👉`, 2800);
   }, 900);
 }
 if (typeof document !== 'undefined' && document.getElementById('appMain')) {

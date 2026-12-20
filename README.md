@@ -38,6 +38,27 @@ menu and choose **Install app / Add to Home Screen**.
 - `icon-192.png`, `icon-512.png`, `maskable-512.png`, Android/PWA icons
 - `favicon-32.png`, `favicon-16.png`, browser tab icons
 
+## Version 1.1.0
+- UI/UX refinement only: data 2026-2027, JAKIM e-Solat source, storage keys
+  (`km_`), swipe navigation, donate QR and the navy/amber/green identity are
+  unchanged. Keep the existing icon PNG files beside these files when you
+  upload; they are not replaced by this update.
+- Bottom navigation labels fit small phones, header no longer overlaps the
+  search button, calendar title stays on one line, settings are grouped into
+  Lokasi / Paparan / Peringatan / Aplikasi / Sokong / Perihal with a summary
+  of the selected state and JAKIM zone.
+- Prayer countdown fixed on the Waktu Solat page, moves to the next prayer
+  by itself, recovers when the tab/app becomes active again, after midnight
+  and when the connection returns. Ramadan countdown now also counts to
+  tomorrow's Imsak after Maghrib.
+- Notification permission status is shown honestly in settings. Reminders
+  still need the app open or a supported PWA background; no background azan
+  is promised.
+- Deep links and PWA shortcuts: `index.html?view=calendar`, `?view=prayer`,
+  `?view=agenda`, `?view=home`. Service worker cache is `v1.1.0`; upload
+  `index.html`, `manifest.json` and `sw.js` together.
+- Monthly/yearly personal events anchored on 31 Jan / 29 Feb no longer drift.
+
 ## Version 1.0.3
 - Fixed iPhone Dynamic Island / notch overlap: header, drawers, popups and
   bottom navigation now respect the iOS safe-area insets on all four sides.
