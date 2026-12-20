@@ -37,3 +37,7 @@ menu and choose **Install app / Add to Home Screen**.
 - `apple-touch-icon.png`, the 180 x 180 iPhone/iPad home screen icon
 - `icon-192.png`, `icon-512.png`, `maskable-512.png`, Android/PWA icons
 - `favicon-32.png`, `favicon-16.png`, browser tab icons
+
+## Version 1.0.3
+- Fixed iPhone Dynamic Island / notch overlap: header, drawers, popups and
+  bottom navigation now respect the iOS safe-area insets on all four sides.
