@@ -17,3 +17,9 @@ and offline mode.
 ## Files
 - `index.html` — the complete app (single file)
 - `manifest.json` + `sw.js` + `*.png` — PWA install/offline support
+
+## Navigation
+- **Swipe left** = next page, **swipe right** = previous page
+  (Utama → Kalendar → Agenda → Cuti Umum → Sekolah → Solat → Ramadan → Acara Saya).
+- Tap any date on the calendar to open the day view popup; swipe inside the
+  popup to move to the previous/next day.

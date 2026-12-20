@@ -2,7 +2,7 @@
    Prayer schedules are cached by the app itself (localStorage) with
    timestamps; this worker only caches the static shell so stale prayer
    data is never presented as fresh. */
-const CACHE = 'kalendar-malaysia-v2-onefolder';
+const CACHE = 'kalendar-malaysia-v4-swipe';
 const SHELL = [
   './', 'index.html', 'manifest.json',
   'icon-192.png', 'icon-512.png', 'maskable-512.png',

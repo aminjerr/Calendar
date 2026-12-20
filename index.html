@@ -245,6 +245,49 @@ main{max-width:1080px;margin:0 auto;padding:16px 14px calc(96px + var(--safe-b))
 .progress i{display:block;height:100%;background:linear-gradient(90deg,var(--green),#2ed39a);border-radius:999px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
+
+/* shortcut cards + day popup */
+.stat-link{width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit;position:relative;transition:transform .12s ease,border-color .12s ease}
+.stat-link:hover{border-color:var(--sky)}
+.stat-link:active{transform:scale(.98)}
+.stat-link .go-arrow{position:absolute;top:8px;right:12px;font-size:1.25rem;font-weight:900;color:var(--muted)}
+.hero[data-shortcut],.prayer-hero[data-shortcut]{cursor:pointer}
+.hero[data-shortcut]:active,.prayer-hero[data-shortcut]:active{filter:brightness(1.12)}
+.cal-cell{cursor:pointer}
+.day-popup-head{align-items:center;gap:8px}
+.day-popup-head h2{flex:1;text-align:center;margin:0;font-size:1.05rem}
+.day-popup-head .icon-btn{background:var(--bg);color:var(--ink);flex:0 0 auto}
+.day-popup-actions{display:flex;gap:10px;margin-top:16px}
+.day-popup-actions .btn{flex:1;padding:12px}
+.day-status{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+
+/* hidden must always win over .view{display:flex} etc, otherwise every
+   page stacks vertically and navigation appears not to move */
+[hidden]{display:none!important}
+/* swipe page navigation */
+html,body{touch-action:pan-y;overscroll-behavior-x:none}
+.view,#dayOverlay .overlay-card,.drawer{touch-action:pan-y}
+.chips,.table-wrap{touch-action:pan-x pan-y}
+.view.swipe-dragging{animation:none;transition:none;will-change:transform,opacity}
+.view.swipe-snap{transition:transform .22s ease,opacity .22s ease}
+.view.slide-from-right{animation:slideFromRight .28s ease}
+.view.slide-from-left{animation:slideFromLeft .28s ease}
+@keyframes slideFromRight{from{opacity:.35;transform:translateX(56px)}to{opacity:1;transform:none}}
+@keyframes slideFromLeft{from{opacity:.35;transform:translateX(-56px)}to{opacity:1;transform:none}}
+.swipe-indicator{position:fixed;left:50%;bottom:calc(88px + var(--safe-b));z-index:66;
+  transform:translate(-50%,12px);display:flex;align-items:center;gap:9px;max-width:92vw;
+  background:rgba(10,22,52,.93);color:#fff;padding:9px 14px;border-radius:999px;
+  box-shadow:0 14px 34px rgba(4,10,30,.35);opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+.swipe-indicator.show{opacity:1;transform:translate(-50%,0)}
+.swipe-label{font-size:.78rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.swipe-dots{display:flex;gap:5px;flex:0 0 auto}
+.swipe-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.35);transition:all .2s ease}
+.swipe-dots i.on{width:18px;border-radius:99px;background:#ffd76a}
+@media(min-width:900px){.swipe-indicator{bottom:24px}}
+@media(prefers-reduced-motion:reduce){
+  .view.slide-from-right,.view.slide-from-left{animation:none}
+  .view.swipe-snap,.swipe-indicator{transition:none}
+}
 </style>
 </head>
 <body>
@@ -299,7 +342,7 @@ main{max-width:1080px;margin:0 auto;padding:16px 14px calc(96px + var(--safe-b))
 <main id="appMain">
   <!-- DASHBOARD -->
   <section id="view-home" class="view">
-    <div class="hero card">
+    <div class="hero card" data-shortcut="calendar" role="button" aria-label="Buka Kalendar">
       <div>
         <div class="hero-date" id="heroDate">—</div>
         <div class="hero-hijri" id="heroHijri">—</div>
@@ -416,6 +459,23 @@ main{max-width:1080px;margin:0 auto;padding:16px 14px calc(96px + var(--safe-b))
   </div>
 </div>
 
+<!-- Day view popup -->
+<div id="dayOverlay" class="overlay" hidden>
+  <div class="overlay-card" role="dialog" aria-modal="true" aria-labelledby="dayPopupTitle">
+    <div class="card-head day-popup-head">
+      <button class="icon-btn" id="btnDayPrev" aria-label="Hari sebelum">‹</button>
+      <h2 id="dayPopupTitle">—</h2>
+      <button class="icon-btn" id="btnDayNext" aria-label="Hari seterusnya">›</button>
+      <button class="icon-btn" data-close-day aria-label="Tutup">✕</button>
+    </div>
+    <div id="dayPopupBody"></div>
+    <div class="day-popup-actions">
+      <button class="btn btn-ghost" id="btnDayOpenCal" data-i18n="openCalendar">Buka Kalendar</button>
+      <button class="btn btn-primary" id="btnDayAddEvent">＋ <span data-i18n="addEvent">Acara</span></button>
+    </div>
+  </div>
+</div>
+
 <!-- Event editor -->
 <div id="eventOverlay" class="overlay" hidden>
   <div class="overlay-card">
@@ -473,6 +533,10 @@ main{max-width:1080px;margin:0 auto;padding:16px 14px calc(96px + var(--safe-b))
     <button id="btnInstall" class="btn btn-primary btn-sm" data-i18n="install">Pasang</button>
     <button id="btnInstallLater" class="btn btn-ghost btn-sm" data-i18n="later">Nanti</button>
   </div>
+</div>
+
+<div id="swipeIndicator" class="swipe-indicator" aria-hidden="true">
+  <span class="swipe-label" id="swipeLabel"></span><span class="swipe-dots" id="swipeDots"></span>
 </div>
 
 <div id="toast" class="toast" hidden></div>
@@ -1160,7 +1224,7 @@ const I18N = {
     zone:'Zon Waktu Solat JAKIM', gps:'Kesan zon terdekat (GPS)', gpsNote:'GPS hanya digunakan selepas kebenaran anda dan zon tidak ditukar tanpa pengesahan.',
     language:'Bahasa / Language', theme:'Tema', prayerNotify:'Peringatan Waktu Solat',
     notifyNote:'Peringatan berfungsi semasa aplikasi dibuka / di latar belakang PWA yang disokong. Azan tidak dimainkan secara automatik.',
-    install:'Pasang Aplikasi', about:'Perihal & Sumber Data', openCalendar:'Buka Kalendar', upcoming:'Akan Datang',
+    install:'Pasang Aplikasi', about:'Perihal & Sumber Data', openCalendar:'Buka Kalendar', swipeHint:'Swipe kiri / kanan untuk alih halaman', close:'Tutup', weekend:'Hujung minggu', workday:'Hari bekerja', upcoming:'Akan Datang',
     seeAll:'Lihat Semua', today:'Hari Ini', month:'Bulan', year:'Tahun', agenda:'Agenda', addEvent:'Acara',
     holidays:'Cuti Umum', school:'Kalendar Sekolah KPM', monthlySchedule:'Jadual Bulanan', myEvents:'Acara Saya',
     eventsNote:'Acara peribadi disimpan dalam peranti ini sahaja dan tidak bercampur dengan data rasmi.',
@@ -1197,7 +1261,7 @@ const I18N = {
     zone:'JAKIM Prayer Zone', gps:'Detect nearest zone (GPS)', gpsNote:'GPS is used only with your permission and your zone is never changed without confirmation.',
     language:'Bahasa / Language', theme:'Theme', prayerNotify:'Prayer Reminders',
     notifyNote:'Reminders work while the app is open / in supported PWA background. Azan is not played automatically.',
-    install:'Install App', about:'About & Data Sources', openCalendar:'Open Calendar', upcoming:'Upcoming',
+    install:'Install App', about:'About & Data Sources', openCalendar:'Open Calendar', swipeHint:'Swipe left / right to change page', close:'Close', weekend:'Weekend', workday:'Working day', upcoming:'Upcoming',
     seeAll:'See All', today:'Today', month:'Month', year:'Year', agenda:'Agenda', addEvent:'Event',
     holidays:'Public Holidays', school:'KPM School Calendar', monthlySchedule:'Monthly Schedule', myEvents:'My Events',
     eventsNote:'Personal events are stored only on this device and never mixed with official data.',
@@ -1370,7 +1434,7 @@ async function renderPrayerWidget(el, big) {
   }
   const np = kmNextPrayer(day, tomorrow.day, now.pseudo);
   const h = kmHijriFromJakim(day.hijri) || kmHijri(now.iso);
-  el.innerHTML = `<div class="prayer-hero">
+  el.innerHTML = `<div class="prayer-hero" ${el.id==='prayerWidget'?'data-shortcut="prayer" role="button" aria-label="Waktu Solat"':''}>
     <div class="loc">🕌 ${esc(zoneLabel())}</div>
     <div class="small" style="opacity:.9">${fmtDate(now.iso, true)} · ${kmHijriLabel(h, S.lang)}${h && h.official ? '' : ' *'}</div>
     <div class="next-label">${t('nextPrayer')}</div>
@@ -1479,16 +1543,22 @@ function renderCalendar() {
   }
   renderDayDetail();
 }
-async function renderDayDetail() {
-  const el = $('dayDetail'); if (!el) return;
-  const evs = kmEventsOn(selectedDate, S.state).concat(personalBetween(selectedDate, selectedDate))
-    .filter(passFilter);
-  const { day, rec } = await prayerDay(selectedDate);
-  const h = (day && kmHijriFromJakim(day.hijri)) || kmHijri(selectedDate);
-  el.innerHTML = `<div class="card-head"><h2>${fmtDate(selectedDate, true)}</h2>
-      <button class="btn btn-ghost btn-sm" id="btnAddEventDay">＋ ${t('addEvent')}</button></div>
-    <p class="muted" style="margin:0 0 8px">☪ ${kmHijriLabel(h, S.lang)}
+async function dayDetailHtml(iso, useFilter) {
+  let evs = kmEventsOn(iso, S.state).concat(personalBetween(iso, iso));
+  if (useFilter) evs = evs.filter(passFilter);
+  const { day, rec } = await prayerDay(iso);
+  const h = (day && kmHijriFromJakim(day.hijri)) || kmHijri(iso);
+  const dow = kmParseISO(iso).getUTCDay();
+  const weekend = kmState(S.state)[3] === 'SS' ? (dow === 0 || dow === 6) : (dow === 5 || dow === 6);
+  const isHol = evs.some(e => ['federal','state','special','replacement'].includes(e.type));
+  return `<p class="muted" style="margin:0 0 4px">☪ ${kmHijriLabel(h, S.lang)}
       <span class="small">(${h && h.official ? t('hijriOfficial') : t('hijriApprox')})</span></p>
+    <div class="day-status">
+      ${weekend ? `<span class="tag state">${t('weekend')}</span>`
+                : (isHol ? '' : `<span class="tag federal">${t('workday')}</span>`)}
+      ${isHol ? `<span class="tag state">${t('holidays')}</span>` : ''}
+      <span class="tag school">${esc(stateName(S.state))}</span>
+    </div>
     ${evs.length ? evs.map(e => `<div style="padding:8px 0;border-bottom:1px solid var(--line)">
         <b>${esc(evTitle(e))}</b><div class="event-sub">${tagHtml(e)}${esc(evDesc(e) || e.desc || '')}</div>
         <div class="event-sub">${e.states && e.states.length < 16
@@ -1498,9 +1568,26 @@ async function renderDayDetail() {
     ${day ? `<div class="day-prayer">${prayerCellsHtml(day, null)}</div>
       <p class="muted small">${t('sourceJakim')} · ${rec.source==='cache' ? t('cached')+' · ' : ''}${t('updated')}: ${rec.fetchedAt ? new Date(rec.fetchedAt).toLocaleString() : '—'}</p>`
       : `<p class="muted">${t('prayerFail')}</p><button class="btn btn-primary btn-sm" data-retry-prayer>${t('retry')}</button>`}`;
-  const b = $('btnAddEventDay');
-  if (b) b.onclick = () => openEventForm(null, selectedDate);
 }
+async function renderDayDetail() {
+  const el = $('dayDetail'); if (!el) return;
+  el.innerHTML = `<div class="card-head"><h2>${fmtDate(selectedDate, true)}</h2>
+      <button class="btn btn-ghost btn-sm" data-add-event-day="${selectedDate}">＋ ${t('addEvent')}</button></div>`
+    + await dayDetailHtml(selectedDate, true);
+}
+/* Day view popup: press any date (calendar, mini calendar, event rows, search) */
+let popupDate = null;
+async function openDayPopup(iso) {
+  popupDate = iso;
+  selectedDate = iso;
+  calCursor = { y: +iso.slice(0,4), m: +iso.slice(5,7) - 1 };
+  $('dayPopupTitle').textContent = fmtDate(iso, true);
+  $('dayPopupBody').innerHTML = `<p class="muted">${t('loading')}</p>`;
+  $('dayOverlay').hidden = false;
+  $('dayPopupBody').innerHTML = await dayDetailHtml(iso, false);
+  if (view === 'calendar') renderCalendar();
+}
+function closeDayPopup() { $('dayOverlay').hidden = true; popupDate = null; }
 
 /* ---------- dashboard ---------- */
 function nextOf(pred) {
@@ -1508,17 +1595,22 @@ function nextOf(pred) {
   return kmAllOfficial().filter(e => e.states.includes(S.state) && e.end >= today && pred(e))
     .sort((a, b) => a.date.localeCompare(b.date))[0] || null;
 }
-function statCard(label, e, extra) {
-  if (!e && !extra) return `<div class="stat-card"><div class="stat-label">${label}</div>
-    <div class="stat-value">—</div></div>`;
-  if (extra) return `<div class="stat-card"><div class="stat-label">${label}</div>${extra}</div>`;
+function statCard(label, e, extra, page) {
   const today = todayMYT();
+  const jump = e ? (e.date < today ? today : e.date) : today;
+  const open = page ? `<button class="stat-card stat-link" data-shortcut="${page}" data-jump-date="${jump}">`
+                     : '<div class="stat-card">';
+  const close = page ? '</button>' : '</div>';
+  const arrow = page ? '<span class="go-arrow">›</span>' : '';
+  if (!e && !extra) return `${open}${arrow}<div class="stat-label">${label}</div>
+    <div class="stat-value">—</div>${close}`;
+  if (extra) return `${open}${arrow}<div class="stat-label">${label}</div>${extra}${close}`;
   const n = Math.max(0, kmDiffDays(today, e.date));
   const pill = (e.date < today && today <= e.end) ? t('ongoing') : t('inDays')(n);
-  return `<div class="stat-card"><div class="stat-label">${label}</div>
+  return `${open}${arrow}<div class="stat-label">${label}</div>
     <div class="stat-value">${esc(evTitle(e))}</div>
     <div class="stat-sub">${fmtDate(e.date)}${e.end !== e.date ? ' – ' + fmtDate(e.end) : ''}</div>
-    <span class="count-pill">${pill}</span></div>`;
+    <span class="count-pill">${pill}</span>${close}`;
 }
 async function renderHome() {
   const today = todayMYT();
@@ -1536,10 +1628,11 @@ async function renderHome() {
   const nextFest = nextOf(e => e.type === 'festival' || e.cat === 'islamic');
   const schoolToday = kmEventsOn(today, S.state).some(e => e.type === 'school' && /Cuti|Break/.test(e.titleMs + e.titleEn));
   $('dashCards').innerHTML =
-    statCard(t('nextHoliday'), nextHol) + statCard(t('nextSchool'), nextSch) +
-    statCard(t('nextFestival'), nextFest) +
+    statCard(t('nextHoliday'), nextHol, null, 'holidays') +
+    statCard(t('nextSchool'), nextSch, null, 'school') +
+    statCard(t('nextFestival'), nextFest, null, 'calendar') +
     statCard(t('schoolToday'), null, `<div class="stat-value">${schoolToday ? '🏖️ ' + t('schoolOff') : '🎒 ' + t('schoolOn')}</div>
-      <div class="stat-sub">${stateName(S.state)} · ${t('group')} ${kmState(S.state)[4]}</div>`);
+      <div class="stat-sub">${stateName(S.state)} · ${t('group')} ${kmState(S.state)[4]}</div>`, 'school');
   const now = kmParseISO(today);
   $('dashMonthTitle').textContent = `${MONTHS[S.lang][now.getUTCMonth()]} ${now.getUTCFullYear()}`;
   $('dashCalendar').innerHTML = monthGridHtml(now.getUTCFullYear(), now.getUTCMonth(), true);
@@ -1675,6 +1768,136 @@ function go(v, keepDrawer) {
   ({ home: renderHome, calendar: renderCalendar, agenda: renderAgenda, holidays: renderHolidays,
      school: renderSchool, prayer: renderPrayerPage, ramadan: renderRamadan, events: renderEvents })[v]();
 }
+
+/* ---------- swipe left/right page navigation ----------
+   Swipe left = next page, swipe right = previous page, in NAV order.
+   Vertical scrolling, horizontal scrollers (chips/tables), drawers and
+   overlays are excluded. Inside the day popup, swipe changes the day. */
+let swipeSuppressClickUntil = 0, swipeIndicatorTimer = null;
+function pageIndex(v) { return NAV.findIndex(([name]) => name === (v || view)); }
+function showSwipeIndicator(index, label, duration) {
+  const el = $('swipeIndicator'); if (!el) return;
+  const idx = Math.min(NAV.length - 1, Math.max(0, index == null ? pageIndex() : index));
+  const [name, icon] = NAV[idx];
+  $('swipeLabel').textContent = label || `${icon} ${t(name)} · ${idx + 1}/${NAV.length}`;
+  $('swipeDots').innerHTML = NAV.map((_, i) => `<i class="${i === idx ? 'on' : ''}"></i>`).join('');
+  el.classList.add('show');
+  clearTimeout(swipeIndicatorTimer);
+  swipeIndicatorTimer = setTimeout(() => el.classList.remove('show'), duration || 1100);
+}
+function navigateBySwipe(dir) {
+  const cur = pageIndex(), next = cur + dir;
+  if (next < 0 || next >= NAV.length) { showSwipeIndicator(cur); return false; }
+  go(NAV[next][0]);
+  const el = $('view-' + view);
+  el.classList.remove('slide-from-right', 'slide-from-left', 'swipe-dragging', 'swipe-snap');
+  el.style.transform = ''; el.style.opacity = '';
+  void el.offsetWidth;
+  el.classList.add(dir > 0 ? 'slide-from-right' : 'slide-from-left');
+  setTimeout(() => el.classList.remove('slide-from-right', 'slide-from-left'), 340);
+  showSwipeIndicator(next);
+  if (!S.swipeHintSeen) { S.swipeHintSeen = true; saveSettings(); }
+  return true;
+}
+function setupSwipeNavigation() {
+  let g = null;
+  const resetDrag = () => {
+    const el = $('view-' + view);
+    if (el) { el.classList.remove('swipe-dragging'); el.style.transform = ''; el.style.opacity = ''; }
+  };
+  const blockedTarget = target => {
+    if (!target || !target.closest) return true;
+    if (target.closest('input,select,textarea,[contenteditable="true"],.chips,.table-wrap,' +
+        '#bottomNav,.app-header,.drawer,#installBanner,#searchOverlay,#eventOverlay')) return true;
+    let el = target;
+    while (el && el !== document.body) {
+      if (el.scrollWidth > el.clientWidth + 8) {
+        const ox = getComputedStyle(el).overflowX;
+        if (ox === 'auto' || ox === 'scroll') return true;
+      }
+      el = el.parentElement;
+    }
+    return false;
+  };
+  /* a swipe must not also trigger the tap/click underneath it */
+  document.addEventListener('click', e => {
+    if (Date.now() < swipeSuppressClickUntil) {
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    }
+  }, true);
+  document.addEventListener('pointerdown', e => {
+    if (g || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if (!$('searchOverlay').hidden || !$('eventOverlay').hidden) return;
+    if (document.querySelector('.drawer.open')) return;
+    const inDayPopup = !!(e.target.closest && e.target.closest('#dayOverlay .overlay-card'));
+    if (!inDayPopup && !$('dayOverlay').hidden) return;
+    if (inDayPopup) {
+      if (e.target.closest('button,input,select,textarea')) return;
+    } else if (blockedTarget(e.target)) return;
+    g = { id: e.pointerId, type: e.pointerType, x: e.clientX, y: e.clientY,
+          dx: 0, dy: 0, time: Date.now(), locked: false,
+          mode: inDayPopup ? 'day' : 'page' };
+  }, { passive: true });
+  document.addEventListener('pointermove', e => {
+    if (!g || e.pointerId !== g.id) return;
+    g.dx = e.clientX - g.x; g.dy = e.clientY - g.y;
+    if (!g.locked) {
+      if (Math.abs(g.dx) < 12 && Math.abs(g.dy) < 12) return;
+      if (Math.abs(g.dx) < Math.abs(g.dy) * 1.35) { g = null; return; } /* vertical scroll */
+      g.locked = true;
+    }
+    if (e.cancelable) e.preventDefault();
+    if (g.mode === 'day') {
+      const card = document.querySelector('#dayOverlay .overlay-card');
+      if (card) card.style.transform = `translateX(${g.dx * 0.22}px)`;
+      return;
+    }
+    const cur = pageIndex();
+    const atEdge = (g.dx > 0 && cur === 0) || (g.dx < 0 && cur === NAV.length - 1);
+    const el = $('view-' + view);
+    el.classList.add('swipe-dragging'); el.classList.remove('swipe-snap');
+    el.style.transform = `translateX(${g.dx * (atEdge ? 0.16 : 0.38)}px)`;
+    el.style.opacity = String(Math.max(0.72, 1 - Math.abs(g.dx) / 900));
+    if (Math.abs(g.dx) > 28) {
+      const target = Math.min(NAV.length - 1, Math.max(0, cur + (g.dx < 0 ? 1 : -1)));
+      showSwipeIndicator(target, null, 700);
+    }
+  }, { passive: false });
+  const finish = e => {
+    if (!g || e.pointerId !== g.id) return;
+    const done = g; g = null;
+    const dt = Date.now() - done.time;
+    const threshold = done.type === 'mouse' ? 80 : 62;
+    const isSwipe = done.locked && Math.abs(done.dx) >= threshold &&
+      Math.abs(done.dx) > Math.abs(done.dy) * 1.35 && dt < 900;
+    if (done.mode === 'day') {
+      const card = document.querySelector('#dayOverlay .overlay-card');
+      if (card) {
+        card.style.transition = 'transform .2s ease'; card.style.transform = '';
+        setTimeout(() => { card.style.transition = ''; }, 220);
+      }
+      if (isSwipe && popupDate) {
+        swipeSuppressClickUntil = Date.now() + 350;
+        openDayPopup(kmAddDays(popupDate, done.dx < 0 ? 1 : -1));
+      }
+      return;
+    }
+    if (isSwipe) {
+      swipeSuppressClickUntil = Date.now() + 450;
+      resetDrag();
+      navigateBySwipe(done.dx < 0 ? 1 : -1);
+    } else if (done.locked) {
+      const el = $('view-' + view);
+      el.classList.add('swipe-snap'); el.classList.remove('swipe-dragging');
+      el.style.transform = ''; el.style.opacity = '';
+      setTimeout(() => el.classList.remove('swipe-snap'), 240);
+      if (Math.abs(done.dx) > 24) swipeSuppressClickUntil = Date.now() + 250;
+    }
+  };
+  document.addEventListener('pointerup', finish);
+  document.addEventListener('pointercancel', finish);
+}
+
 function openDrawer(side) {
   closeDrawers();
   $(side === 'left' ? 'drawerLeft' : 'drawerRight').classList.add('open');
@@ -1808,15 +2031,27 @@ function init() {
   $('scrim').onclick = closeDrawers;
   document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeDrawers);
   document.addEventListener('click', e => {
+    if (e.target.closest('[data-close-day]')) { closeDayPopup(); return; }
+    const addDay = e.target.closest('[data-add-event-day]');
+    if (addDay) { closeDayPopup(); openEventForm(null, addDay.dataset.addEventDay); return; }
     const goBtn = e.target.closest('[data-go]');
     if (goBtn) { go(goBtn.dataset.go); return; }
     if (e.target.closest('[data-open-left]')) { openDrawer('left'); return; }
+    const sc = e.target.closest('[data-shortcut]');
+    if (sc && !e.target.closest('[data-retry-prayer]')) {
+      const page = sc.dataset.shortcut, jump = sc.dataset.jumpDate;
+      if (jump) {
+        selectedDate = jump;
+        calCursor = { y: +jump.slice(0,4), m: +jump.slice(5,7) - 1 };
+      }
+      go(page);
+      if (page === 'calendar' && jump) openDayPopup(jump);
+      return;
+    }
     const cell = e.target.closest('[data-date]');
     if (cell && !e.target.closest('[data-edit-event]')) {
-      selectedDate = cell.dataset.date;
-      calCursor = { y: +selectedDate.slice(0,4), m: +selectedDate.slice(5,7) - 1 };
-      if (view !== 'calendar') go('calendar'); else renderCalendar();
-      $('dayDetailCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      $('searchOverlay').hidden = true;
+      openDayPopup(cell.dataset.date);
       return;
     }
     const chip = e.target.closest('[data-filter]');
@@ -1834,7 +2069,8 @@ function init() {
       renderCalendar(); return; }
     if (e.target.closest('[data-retry-prayer]')) {
       for (const k of Object.keys(prayerMem)) delete prayerMem[k];
-      go(view); return;
+      if (popupDate && !$('dayOverlay').hidden) openDayPopup(popupDate); else go(view);
+      return;
     }
     const editBtn = e.target.closest('[data-edit-event]');
     if (editBtn) { openEventForm(personal.find(p => p.id === editBtn.dataset.editEvent)); return; }
@@ -1891,6 +2127,22 @@ function init() {
       : `<p class="empty">${t('noResults')}</p>`;
   });
   $('searchResults').addEventListener('click', () => $('searchOverlay').hidden = true);
+  /* day popup */
+  $('dayOverlay').addEventListener('click', e => { if (e.target.id === 'dayOverlay') closeDayPopup(); });
+  $('btnDayPrev').onclick = () => popupDate && openDayPopup(kmAddDays(popupDate, -1));
+  $('btnDayNext').onclick = () => popupDate && openDayPopup(kmAddDays(popupDate, 1));
+  $('btnDayOpenCal').onclick = () => { const d = popupDate || selectedDate; closeDayPopup();
+    selectedDate = d; calCursor = { y: +d.slice(0,4), m: +d.slice(5,7) - 1 };
+    go('calendar');
+    setTimeout(() => $('dayDetailCard').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); };
+  $('btnDayAddEvent').onclick = () => { const d = popupDate || selectedDate; closeDayPopup(); openEventForm(null, d); };
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeDayPopup(); $('searchOverlay').hidden = true; }
+    if (!$('dayOverlay').hidden && popupDate) {
+      if (e.key === 'ArrowLeft') openDayPopup(kmAddDays(popupDate, -1));
+      if (e.key === 'ArrowRight') openDayPopup(kmAddDays(popupDate, 1));
+    }
+  });
   /* events */
   $('btnAddEvent').onclick = () => openEventForm(null);
   $('btnAddEvent2').onclick = () => openEventForm(null);
@@ -1931,7 +2183,12 @@ function init() {
     if (today !== lastTickDate) { lastTickDate = today; selectedDate = today; go(view); }
   }, 1000);
   setInterval(checkReminders, 20000);
+  setupSwipeNavigation();
   go('home');
+  if (!S.swipeHintSeen) setTimeout(() => {
+    if (!S.swipeHintSeen && $('installBanner').hidden)
+      showSwipeIndicator(0, `👈 ${t('swipeHint')} 👉`, 2800);
+  }, 900);
 }
 if (typeof document !== 'undefined' && document.getElementById('appMain')) {
   document.addEventListener('DOMContentLoaded', init);
