@@ -19,7 +19,7 @@
 /* KALENDAR MALAYSIA design system, premium blue, mobile-first */
 :root{
   --blue:#0b2a6b; --blue2:#1450c8; --sky:#2f7bff; --amber:#f5b301; --red:#e0393e;
-  --orange:#f07d18; --school:#1e88e5; --green:#0e9f6e; --purple:#7c4dff; --teal:#00a3a3;
+  --orange:#f07d18; --school:#f2b705; --green:#0e9f6e; --purple:#7c4dff; --teal:#00a3a3;
   --bg:#eef2fb; --card:#ffffff; --ink:#101a33; --muted:#64709a; --line:#dde4f5;
   --shadow:0 4px 16px rgba(11,42,107,.08); --radius:16px;
   --safe-b:env(safe-area-inset-bottom,0px);
@@ -119,7 +119,8 @@ main{max-width:1080px;margin:0 auto;padding:16px 14px calc(96px + var(--safe-b))
 .cal-cell .g{font-weight:800;font-size:.98rem;line-height:1}
 .cal-cell .h{font-size:.64rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .cal-cell.out{opacity:.32}
-.cal-cell.school{background:rgba(30,136,229,.13)}
+.cal-cell.school{background:#ffec99}
+.cal-cell.school .h{color:#6f5b12}
 .cal-cell.holiday .g{color:var(--red)}
 .cal-cell.today{border-color:var(--sky);box-shadow:inset 0 0 0 1px var(--sky)}
 .cal-cell.selected{background:var(--blue2);color:#fff}
@@ -135,12 +136,15 @@ main{max-width:1080px;margin:0 auto;padding:16px 14px calc(96px + var(--safe-b))
   letter-spacing:-.04em;overflow-wrap:anywhere;color:var(--muted)}
 .cal-title.federal{color:#c62828}
 .cal-title.state{color:#b45309}
-.cal-title.school{color:#1565c0}
+.cal-title.school{color:#8a5a00}
 .cal-title.islamic{color:#047857}
 .cal-title.cultural{color:#6d28d9}
   [data-theme="dark"] .cal-title.federal{color:#ff9e97}
   [data-theme="dark"] .cal-title.state{color:#ffcc80}
-  [data-theme="dark"] .cal-title.school{color:#90caf9}
+  [data-theme="dark"] .cal-cell.school{background:rgba(245,179,1,.26)}
+  [data-theme="dark"] .cal-cell.school .h{color:#e8cf7a}
+  [data-theme="dark"] .cal-cell.school.selected{background:var(--blue2)}
+  [data-theme="dark"] .cal-title.school{color:#ffd54f}
   [data-theme="dark"] .cal-title.islamic{color:#6ee7b7}
   [data-theme="dark"] .cal-title.cultural{color:#c4b5fd}
 .cal-cell.selected .cal-title{color:#ffe9a8}
@@ -159,7 +163,7 @@ main{max-width:1080px;margin:0 auto;padding:16px 14px calc(96px + var(--safe-b))
 }
 .dot{width:7px;height:7px;border-radius:50%}
 .dot.federal{background:var(--red)} .dot.state{background:var(--orange)}
-.dot.school{background:var(--school)} .dot.islamic{background:var(--green)}
+.dot.school{background:var(--school);box-shadow:inset 0 0 0 1px #c58a00} .dot.islamic{background:var(--green)}
 .dot.cultural{background:var(--purple)} .dot.personal{background:#8a93b2}
 .legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:.78rem;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:5px}
@@ -169,7 +173,8 @@ main{max-width:1080px;margin:0 auto;padding:16px 14px calc(96px + var(--safe-b))
 .mini-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;font-size:.66rem;text-align:center}
 .mini-grid i{font-style:normal;padding:2px 0;border-radius:5px;position:relative}
 .mini-grid i.hol{color:var(--red);font-weight:800}
-.mini-grid i.sch{background:rgba(30,136,229,.18)}
+.mini-grid i.sch{background:#ffe873}
+[data-theme="dark"] .mini-grid i.sch{background:rgba(245,179,1,.32)}
 .mini-grid i.tod{outline:1.5px solid var(--sky);font-weight:900}
 /* Lists */
 .event-row{display:flex;gap:12px;padding:11px 2px;border-bottom:1px solid var(--line);align-items:flex-start;width:100%;
@@ -183,12 +188,12 @@ main{max-width:1080px;margin:0 auto;padding:16px 14px calc(96px + var(--safe-b))
 .event-sub{font-size:.82rem;color:var(--muted);margin-top:2px;line-height:1.45}
 .tag{display:inline-block;font-size:.68rem;font-weight:800;padding:2px 8px;border-radius:999px;margin-right:5px;vertical-align:1px}
 .tag.federal{background:#fde8e9;color:#b4232a}.tag.state{background:#fdeeda;color:#9a5200}
-.tag.school{background:#e1f0fd;color:#0d5aa6}.tag.islamic{background:#dcf5ea;color:#067a4e}
+.tag.school{background:#fff0a8;color:#7a5200}.tag.islamic{background:#dcf5ea;color:#067a4e}
 .tag.cultural{background:#ece4ff;color:#5b34c9}.tag.personal{background:#e8ebf5;color:#4a5578}
 .tag.prov{background:#fff3cd;color:#7a5b00}
 [data-theme="dark"] .tag.federal{background:#3d1420;color:#ff9aa2}
 [data-theme="dark"] .tag.state{background:#3a2708;color:#ffc37a}
-[data-theme="dark"] .tag.school{background:#0d2c4d;color:#8fc6ff}
+[data-theme="dark"] .tag.school{background:#3a2f05;color:#ffd76a}
 [data-theme="dark"] .tag.islamic{background:#07301f;color:#6fe3ae}
 [data-theme="dark"] .tag.cultural{background:#271a52;color:#c2aaff}
 [data-theme="dark"] .tag.personal{background:#232c4d;color:#aebadd}
@@ -876,7 +881,7 @@ const KM_FESTIVALS = [
 ];
 
 const KM_META = {
-  app: 'KALENDAR MALAYSIA', version: '1.0.1', dataUpdated: '2026-12-20',
+  app: 'KALENDAR MALAYSIA', version: '1.0.2', dataUpdated: '2026-12-20',
   years: [2026, 2027],
   sources: [
     ['Hari Kelepasan Am','BKPP, Jabatan Perdana Menteri (kabinet.gov.my), jadual 2026 & 2027; Warta P.U.(B)111/112'],
@@ -1719,7 +1724,7 @@ function renderCalendar() {
       const hol = new Set(), sch = new Set();
       for (const e of evs) { let d = e.date; while (d <= e.end) {
         if (['federal','state','special','replacement'].includes(e.type)) hol.add(d);
-        if (e.type === 'school') sch.add(d); d = kmAddDays(d, 1); } }
+        if (e.type === 'school' && (e.end !== e.date || /Cuti|Break/.test(e.titleMs + e.titleEn))) sch.add(d); d = kmAddDays(d, 1); } }
       let cells = '<i></i>'.repeat(off);
       for (let d = 1; d <= dim; d++) {
         const iso = kmISO(new Date(Date.UTC(y, mm, d)));
