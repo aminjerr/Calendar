@@ -23,3 +23,4 @@ and offline mode.
   (Utama → Kalendar → Agenda → Cuti Umum → Sekolah → Solat → Ramadan → Acara Saya).
 - Tap any date on the calendar to open the day view popup; swipe inside the
   popup to move to the previous/next day.
+- Holiday dates on the calendar show a small holiday title with a matching icon.

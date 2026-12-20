@@ -109,11 +109,11 @@ main{max-width:1080px;margin:0 auto;padding:16px 14px calc(96px + var(--safe-b))
 .chip{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--muted);
   padding:7px 13px;border-radius:999px;font-weight:700;font-size:.83rem}
 .chip.on{background:var(--blue2);border-color:var(--blue2);color:#fff}
-.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:0 -6px}
 .cal-dow{text-align:center;font-size:.72rem;font-weight:800;color:var(--muted);padding:6px 0;text-transform:uppercase}
 .cal-dow.we{color:var(--red)}
 .cal-cell{position:relative;border:1px solid transparent;background:transparent;border-radius:14px;
-  min-height:58px;padding:5px 4px;text-align:left;color:var(--ink);display:flex;flex-direction:column;gap:1px}
+  min-height:58px;padding:5px 3px 4px;text-align:left;color:var(--ink);display:flex;flex-direction:column;gap:1px}
 .cal-cell .g{font-weight:800;font-size:.98rem;line-height:1}
 .cal-cell .h{font-size:.64rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .cal-cell.out{opacity:.32}
@@ -123,6 +123,33 @@ main{max-width:1080px;margin:0 auto;padding:16px 14px calc(96px + var(--safe-b))
 .cal-cell.selected{background:linear-gradient(140deg,var(--blue2),var(--sky));color:#fff}
 .cal-cell.selected .h{color:#d7e6ff}.cal-cell.selected.holiday .g{color:#ffe1e2}
 .dots{display:flex;gap:3px;margin-top:auto;flex-wrap:wrap}
+.cal-top{display:flex;align-items:flex-start;justify-content:space-between;gap:2px;width:100%}
+.cal-ico-wrap{display:flex;align-items:center;gap:1px;flex:0 0 auto}
+.cal-ico{font-size:.74rem;line-height:1.15}
+.cal-more{font-size:.5rem;font-weight:800;line-height:1;padding:2px 3px;border-radius:99px;
+  background:rgba(120,130,160,.22);color:var(--muted)}
+.cal-title{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+  width:100%;margin-top:1px;font-size:.48rem;line-height:1.18;font-weight:700;
+  letter-spacing:-.04em;overflow-wrap:anywhere;color:var(--muted)}
+.cal-title.federal{color:var(--red)}
+.cal-title.state{color:#d97706}
+.cal-title.school{color:var(--school)}
+.cal-title.islamic{color:var(--green)}
+.cal-title.cultural{color:var(--purple)}
+.cal-cell.selected .cal-title{color:#ffe9a8}
+.cal-cell.selected .cal-more{background:rgba(255,255,255,.25);color:#fff}
+.cal-cell.has-label{min-height:78px}
+.cal-cell.has-label-long{min-height:88px}
+.cal-cell.has-label-long .cal-title{-webkit-line-clamp:4}
+.cal-grid.compact .cal-cell.has-label-long{min-height:78px}
+.cal-grid.compact .cal-cell{min-height:52px}
+.cal-grid.compact .cal-cell.has-label{min-height:68px}
+@media(max-width:380px){
+  .cal-cell.has-label{min-height:76px}
+  .cal-grid.compact .cal-cell.has-label{min-height:66px}
+  .cal-title{font-size:.46rem}
+  .cal-ico{font-size:.68rem}
+}
 .dot{width:7px;height:7px;border-radius:50%}
 .dot.federal{background:var(--red)} .dot.state{background:var(--orange)}
 .dot.school{background:var(--school)} .dot.islamic{background:var(--green)}
@@ -1471,6 +1498,115 @@ function tickCountdown() {
 }
 
 /* ---------- calendar rendering ---------- */
+
+/* ---------- small holiday title + icon inside calendar cells ---------- */
+function holidayIcon(e) {
+  if (e.type === 'replacement') return '🔁';
+  const s = (e.titleMs + ' ' + e.titleEn).toLowerCase();
+  const has = (...words) => words.some(w => s.includes(w));
+  if (has('krismas', 'christmas')) return '🎄';
+  if (has('aidilfitri')) return '🌙';
+  if (has('aidiladha')) return '🐑';
+  if (has('ramadan')) return '🌙';
+  if (has('nuzul')) return '📖';
+  if (has('maulidur')) return '🕌';
+  if (has('israk')) return '✨';
+  if (has('arafah')) return '🕋';
+  if (has('muharram', 'maal hijrah')) return '🌙';
+  if (has('tahun baharu cina', 'chinese new year')) return '🧧';
+  if (has('chap goh mei')) return '🏮';
+  if (has('kuih bulan', 'mid-autumn')) return '🥮';
+  if (has('deepavali')) return '🪔';
+  if (has('thaipusam')) return '🛕';
+  if (has('wesak')) return '🪷';
+  if (has('good friday')) return '✝️';
+  if (has('kaamatan')) return '🌾';
+  if (has('gawai')) return '🌿';
+  if (has('pekerja', 'labour')) return '🛠️';
+  if (has('kebangsaan', 'national day', 'pengisytiharan', 'proclamation')) return '🇲🇾';
+  if (has('hari malaysia', 'malaysia day')) return '🇲🇾';
+  if (has('wilayah', 'federal territory')) return '🏙️';
+  if (has('hari sarawak', 'sarawak day')) return '🦜';
+  if (has('warisan', 'heritage')) return '🏛️';
+  if (has('hari hol')) return '🤲';
+  if (has('keputeraan', 'birthday of', 'hari jadi', 'pertabalan', 'installation', 'jubli', 'jubilee')) return '👑';
+  if (has('tahun baharu', 'new year')) return '🎆';
+  if (has('cuti khas', 'cuti peristiwa', 'special holiday')) return '🎉';
+  if (e.type === 'school') return '🎒';
+  return { islamic:'🕌', chinese:'🧧', hindu:'🪔', buddhist:'🪷', christian:'✝️',
+           harvest:'🌾', national:'🇲🇾', state:'📍' }[e.cat] || '🎉';
+}
+function calShortTitle(e) {
+  if (e.type === 'replacement') return S.lang === 'en' ? 'Replacement' : 'Cuti Ganti';
+  let t = evTitle(e).trim();
+  t = t.replace(/\s*\((Kumpulan|Group) [AB]\)$/, '');
+  t = t.replace(/\s*\((Hari Kedua|Second Day)\)$/, ' 2');
+  t = t.replace(/\s*\((Hari Ketiga|Third Day)\)$/, ' 3');
+  t = t.replace(/^Hari Krismas \(Malam Krismas\)$/, 'Malam Krismas');
+  t = t.replace(/^Cuti Tambahan Hari Raya .*$/, 'Tambahan');
+  t = t.replace(/^Additional Hari Raya .*$/, 'Additional');
+  t = t.replace(/^Hari Raya /, '');
+  t = t.replace(/^Hari Keputeraan Yang di-Pertuan Agong$/, 'Keputeraan Agong');
+  t = t.replace(/^Hari Keputeraan Yang di-Pertuan Besar Negeri Sembilan$/, 'Keputeraan YDPB N. Sembilan');
+  t = t.replace(/^Hari Keputeraan /, 'Keputeraan ');
+  t = t.replace(/^Birthday of the Yang di-Pertuan Agong$/, 'Birthday Agong');
+  t = t.replace(/^Birthday of the Yang di-Pertuan Besar of Negeri Sembilan$/, 'Birthday YDPB N. Sembilan');
+  t = t.replace(/^Birthday of the (Sultan|Raja|Governor) of /, 'Birthday $1 ');
+  t = t.replace(/^Hari Jadi Yang di-Pertua Negeri /, 'Hari Jadi TYT ');
+  t = t.replace(/^Hari Hol Almarhum /, 'Hari Hol ');
+  t = t.replace(/^Hari Hol of the late /, 'Hari Hol ');
+  t = t.replace(/^Hari Ulang Tahun Pertabalan /, 'Pertabalan ');
+  t = t.replace(/^Anniversary of the Installation of the Sultan of /, 'Installation Sultan ');
+  t = t.replace(/^Jubli Perak Pemerintahan /, 'Jubli Perak ');
+  t = t.replace(/^Silver Jubilee of the Sultan of (.+)[’']s Reign$/, 'Silver Jubilee Sultan $1');
+  t = t.replace(/^Hari Warisan Dunia /, 'Warisan ');
+  t = t.replace(/ World Heritage Day$/, ' Heritage');
+  t = t.replace(/^Hari Pengisytiharan Tarikh Kemerdekaan$/, 'Pengisytiharan Kemerdekaan');
+  t = t.replace(/^Proclamation of Independence Day$/, 'Independence Proclamation');
+  t = t.replace(/^Pesta Kuih Bulan.*$/, 'Pesta Kuih Bulan');
+  t = t.replace(/^Awal Muharram \(Maal Hijrah\)$/, 'Awal Muharram');
+  t = t.replace(/\s*\(Prophet Muhammad[’']s Birthday\)$/, '');
+  t = t.replace(/^Cuti Akhir Persekolahan$/, 'Cuti Akhir Sekolah');
+  t = t.replace(/^Cuti Perayaan /, 'Cuti ');
+  t = t.replace(/^Cuti Tahun Baharu Cina$/, 'Cuti T. Baharu Cina');
+  t = t.replace(/^(1 Ramadan) \d{4}H$/, '$1');
+  t = t.replace(/^Christmas Day$/, 'Christmas');
+  t = t.replace(/ Festive Break$/, ' Break');
+  t = t.replace(/^Chinese New Year Break$/, 'CNY Break');
+  t = t.replace(/^Sesi Persekolahan \d+ Bermula.*$/, 'Sesi Sekolah Bermula');
+  t = t.replace(/^\d+ School Session Begins.*$/, 'School Begins');
+  t = t.replace(/^Hari Terakhir Persekolahan \d+.*$/, 'Hari Terakhir Sekolah');
+  t = t.replace(/^Last School Day \d+.*$/, 'Last School Day');
+  t = t.replace(/^Cuti Pertengahan Tahun$/, 'Cuti Tengah Tahun');
+  t = t.replace(/^Hari Wilayah Persekutuan$/, 'Hari Wilayah');
+  t = t.replace(/^Federal Territory Day$/, 'Federal Territory');
+  t = t.replace(/^Keputeraan Sultan /, 'Keputeraan ');
+  t = t.replace(/^Birthday Sultan /, 'Birthday ');
+  t = t.replace(/^Jubli Perak Sultan /, 'Jubli Perak ');
+  t = t.replace(/^Hari Jadi TYT Pulau Pinang$/, 'Hari Jadi TYT P. Pinang');
+  t = t.replace(/^Hari Thaipusam$/, 'Thaipusam');
+  t = t.replace(/^Pertabalan Sultan /, 'Pertabalan ');
+  t = t.replace(/^Kaamatan Harvest Festival/, 'Kaamatan');
+  t = t.replace(/^Silver Jubilee Sultan /, 'Silver Jubilee ');
+  t = t.replace(/^Installation Sultan /, 'Installation ');
+  if (e.type === 'special') t = t.replace(/\s*\([^)]*\)$/, '');
+  return t;
+}
+/* One label per cell: federal > state > special > replacement > festival >
+   school. School breaks are labelled on their first day (and again on the
+   1st if the break runs into a new month); the blue shading shows the rest. */
+function calLabelEvent(evs, iso, monthFirst) {
+  const rank = { federal:0, state:1, special:2, replacement:3, festival:4, school:5 };
+  const eligible = evs.filter(e => e.type !== 'personal' &&
+    (e.type !== 'school' || iso === e.date || iso === monthFirst));
+  eligible.sort((a, b) => (rank[a.type] ?? 9) - (rank[b.type] ?? 9));
+  const primary = eligible[0] || null;
+  const holidayLike = eligible.filter(e =>
+    ['federal','state','special','replacement','festival'].includes(e.type)).length;
+  const more = primary && primary.type !== 'school' ? holidayLike - 1 : holidayLike;
+  return { primary, more: Math.max(0, more) };
+}
+
 function monthGridHtml(y, m, compact) {
   const first = new Date(Date.UTC(y, m, 1));
   const startOffset = first.getUTCDay();
@@ -1485,7 +1621,7 @@ function monthGridHtml(y, m, compact) {
     while (d <= end) { (byDate[d] ||= []).push(e); d = kmAddDays(d, 1); }
   }
   const weekend = kmState(S.state)[3];
-  let h = '<div class="cal-grid">' + DOW_S[S.lang].map((d, i) => {
+  let h = `<div class="cal-grid${compact ? ' compact' : ''}">` + DOW_S[S.lang].map((d, i) => {
     const we = weekend === 'SS' ? (i === 0 || i === 6) : (i === 5 || i === 6);
     return `<div class="cal-dow ${we?'we':''}">${d}</div>`;
   }).join('');
@@ -1498,11 +1634,22 @@ function monthGridHtml(y, m, compact) {
     const hijri = kmHijri(iso);
     const dots = [...new Set(evs.map(dotClass))].slice(0, 4)
       .map(c => `<i class="dot ${c}"></i>`).join('');
-    h += `<button class="cal-cell ${d.getUTCMonth()!==m?'out':''} ${isHoliday?'holiday':''} ${isSchool?'school':''}
+    const { primary: labelEv, more: labelMore } = calLabelEvent(evs, iso, kmISO(first));
+    const shortTitle = labelEv ? calShortTitle(labelEv) : '';
+    const labelLong = shortTitle.length > 20 || shortTitle.split(' ').some(w => w.length > 9);
+    const labelHtml = labelEv
+      ? `<span class="cal-title ${dotClass(labelEv)}">${esc(shortTitle)}</span>` : '';
+    const iconHtml = labelEv
+      ? `<span class="cal-ico-wrap"><span class="cal-ico" aria-hidden="true">${holidayIcon(labelEv)}</span>${
+          labelMore ? `<span class="cal-more">+${labelMore}</span>` : ''}</span>` : '';
+    const ariaEvents = evs.filter(e => e.type !== 'personal')
+      .map(e => evTitle(e)).join(', ');
+    h += `<button class="cal-cell ${labelEv?'has-label':''} ${labelLong?'has-label-long':''} ${d.getUTCMonth()!==m?'out':''} ${isHoliday?'holiday':''} ${isSchool?'school':''}
       ${iso===todayMYT()?'today':''} ${iso===selectedDate?'selected':''}" data-date="${iso}"
-      aria-label="${fmtDate(iso, true)}">
-      <span class="g">${d.getUTCDate()}</span>
+      aria-label="${esc(fmtDate(iso, true) + (ariaEvents ? ' — ' + ariaEvents : ''))}">
+      <span class="cal-top"><span class="g">${d.getUTCDate()}</span>${iconHtml}</span>
       ${compact ? '' : `<span class="h">${hijri ? hijri.d + ' ' + (S.lang==='en'?KM_HIJRI_MONTHS_EN:KM_HIJRI_MONTHS_MS)[hijri.m-1].slice(0,3) : ''}</span>`}
+      ${labelHtml}
       <span class="dots">${dots}</span></button>`;
     if (i >= startOffset + daysIn - 1 && (i + 1) % 7 === 0) break;
   }
