@@ -249,6 +249,34 @@ main{max-width:1080px;margin:0 auto;padding:16px calc(14px + var(--safe-r)) calc
   .app-header{padding-left:calc(20px + var(--safe-l))}
   body:has(#offlineBar:not([hidden])) .drawer-left{top:calc(97px + var(--safe-t))}
 }
+
+/* Donate (sumbangan sukarela) */
+.donate-card{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;
+  padding:14px;border:1px solid var(--line);border-radius:var(--radius);color:var(--ink);
+  background:linear-gradient(135deg,rgba(47,123,255,.13),rgba(245,179,1,.18))}
+.donate-card:active{transform:scale(.99)}
+.donate-ico{flex:0 0 44px;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--blue2),var(--teal));color:#fff}
+.donate-ico svg{width:23px;height:23px}
+.donate-txt{flex:1;min-width:0}
+.donate-txt b{display:block;font-size:.95rem;line-height:1.25}
+.donate-txt span{display:block;font-size:.8rem;line-height:1.45;color:var(--muted);margin-top:3px}
+.donate-go{flex:0 0 auto;margin-top:2px;font-size:.78rem;font-weight:800;color:#fff;background:var(--blue);
+  padding:8px 12px;border-radius:999px}
+.donate-sheet{width:min(480px,100%)}
+.donate-sub{text-align:center;margin:4px auto 0;max-width:350px;line-height:1.55}
+.donate-qrwrap{margin:16px auto 0;max-width:300px;background:#fff;border:1px solid var(--line);
+  border-radius:20px;padding:16px 16px 12px;box-shadow:var(--shadow);text-align:center}
+.donate-qrwrap img{width:100%;height:auto;display:block;image-rendering:pixelated}
+.donate-name{margin-top:10px;font-size:.85rem;font-weight:800;letter-spacing:.02em;line-height:1.4;color:#101a33}
+.donate-rail{margin-top:3px;font-size:.68rem;font-weight:800;letter-spacing:.09em;color:#e4005b}
+.donate-amt{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.donate-amt span{font-size:.78rem;font-weight:800;color:var(--ink);background:var(--bg);
+  border:1px solid var(--line);padding:7px 12px;border-radius:999px}
+.donate-note{margin:12px auto 0;max-width:350px;text-align:center;font-size:.8rem;line-height:1.55;color:var(--muted)}
+.donate-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.donate-close{display:block;margin:8px auto 0;border:0;background:none;color:var(--muted);
+  font-weight:700;padding:8px 16px}
 /* Overlays */
 .overlay{position:fixed;inset:0;z-index:90;background:rgba(4,10,30,.55);backdrop-filter:blur(3px);
   display:flex;align-items:flex-end;justify-content:center;
@@ -320,7 +348,7 @@ main{max-width:1080px;margin:0 auto;padding:16px calc(14px + var(--safe-r)) calc
 [hidden]{display:none!important}
 /* swipe page navigation */
 html,body{touch-action:pan-y;overscroll-behavior-x:none}
-.view,#dayOverlay .overlay-card,.drawer{touch-action:pan-y}
+.view,#dayOverlay .overlay-card,#donateOverlay .overlay-card,.drawer{touch-action:pan-y}
 .chips,.table-wrap{touch-action:pan-x pan-y}
 .view.swipe-dragging{animation:none;transition:none;will-change:transform,opacity}
 .view.swipe-snap{transition:transform .22s ease,opacity .22s ease}
@@ -388,6 +416,13 @@ html,body{touch-action:pan-y;overscroll-behavior-x:none}
     <p class="muted small" data-i18n="notifyNote">Peringatan berfungsi semasa aplikasi dibuka / di latar belakang PWA yang disokong. Azan tidak dimainkan secara automatik.</p>
     <div id="notifyToggles"></div>
     <button id="btnInstall2" class="btn btn-primary btn-block" hidden>⬇️ <span data-i18n="install">Pasang Aplikasi</span></button>
+
+    <h3 data-i18n="supportApp">Sokong App</h3>
+    <button id="btnDonate" class="donate-card" type="button">
+      <span class="donate-ico"><svg viewBox='0 0 24 24' fill='currentColor' aria-hidden='true'><path d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/></svg></span>
+      <span class="donate-txt"><b data-i18n="donateCardT">Suka KALENDAR MALAYSIA?</b><span data-i18n="donateCardS">App ini percuma. Sumbangan sukarela seikhlas hati membantu sokong pembangunan, data cuti dan penyelenggaraan app.</span></span>
+      <span class="donate-go" data-i18n="donateGo">Donate</span>
+    </button>
     <h3 data-i18n="about">Perihal & Sumber Data</h3>
     <div id="aboutBox" class="muted small"></div>
   </div>
@@ -527,6 +562,30 @@ html,body{touch-action:pan-y;overscroll-behavior-x:none}
       <button class="btn btn-ghost" id="btnDayOpenCal" data-i18n="openCalendar">Buka Kalendar</button>
       <button class="btn btn-primary" id="btnDayAddEvent">＋ <span data-i18n="addEvent">Acara</span></button>
     </div>
+  </div>
+</div>
+
+
+<!-- Donate: sumbangan sukarela DuitNow QR -->
+<div id="donateOverlay" class="overlay" hidden>
+  <div class="overlay-card donate-sheet" role="dialog" aria-modal="true" aria-labelledby="donateTitle">
+    <div class="card-head">
+      <h2 id="donateTitle" data-i18n="donateTitle">Sumbangan Sukarela</h2>
+      <button class="icon-btn" data-close-donate aria-label="Tutup">✕</button>
+    </div>
+    <p class="muted small donate-sub" data-i18n="donateSub">Imbas DuitNow QR ini dengan app bank atau e-wallet anda. Jumlah anda tentukan sendiri.</p>
+    <div class="donate-qrwrap">
+      <img id="donateQr" alt="DuitNow QR, MOHAMAD NOR AMIN BIN ZAKARIA" src="data:image/png;base64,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">
+      <div class="donate-name">MOHAMAD NOR AMIN BIN ZAKARIA</div>
+      <div class="donate-rail">MALAYSIA NATIONAL QR · DUITNOW</div>
+    </div>
+    <div class="donate-amt"><span>RM5</span><span>RM10</span><span>RM20</span><span data-i18n="donateAny">Seikhlas hati</span></div>
+    <p class="donate-note" data-i18n="donateNote">Guna telefon yang sama? Tekan Simpan QR, kemudian imbas dari galeri dalam app bank anda. Tiada paksaan, semua fungsi kekal percuma.</p>
+    <div class="donate-actions">
+      <button id="btnDonateSave" class="btn btn-primary" type="button" data-i18n="donateSave">Simpan QR</button>
+      <button id="btnDonateShare" class="btn btn-ghost" type="button" data-i18n="donateShare">Kongsi</button>
+    </div>
+    <button class="donate-close" type="button" data-close-donate data-i18n="close">Tutup</button>
   </div>
 </div>
 
@@ -888,7 +947,7 @@ const KM_FESTIVALS = [
 ];
 
 const KM_META = {
-  app: 'KALENDAR MALAYSIA', version: '1.0.3', dataUpdated: '2026-12-20',
+  app: 'KALENDAR MALAYSIA', version: '1.0.4', dataUpdated: '2026-12-20',
   years: [2026, 2027],
   sources: [
     ['Hari Kelepasan Am','BKPP, Jabatan Perdana Menteri (kabinet.gov.my), jadual 2026 & 2027; Warta P.U.(B)111/112'],
@@ -1278,7 +1337,7 @@ const I18N = {
     zone:'Zon Waktu Solat JAKIM', gps:'Kesan zon terdekat (GPS)', gpsNote:'GPS hanya digunakan selepas kebenaran anda dan zon tidak ditukar tanpa pengesahan.',
     language:'Bahasa / Language', theme:'Tema', prayerNotify:'Peringatan Waktu Solat',
     notifyNote:'Peringatan berfungsi semasa aplikasi dibuka / di latar belakang PWA yang disokong. Azan tidak dimainkan secara automatik.',
-    install:'Pasang Aplikasi', about:'Perihal & Sumber Data', openCalendar:'Buka Kalendar', swipeHint:'Swipe kiri / kanan untuk alih halaman', close:'Tutup', weekend:'Hujung minggu', workday:'Hari bekerja', upcoming:'Akan Datang',
+    install:'Pasang Aplikasi', about:'Perihal & Sumber Data', supportApp:'Sokong App', donateCardT:'Suka KALENDAR MALAYSIA?', donateCardS:'App ini percuma. Sumbangan sukarela seikhlas hati membantu sokong pembangunan, data cuti dan penyelenggaraan app.', donateGo:'Donate', donateTitle:'Sumbangan Sukarela', donateSub:'Imbas DuitNow QR ini dengan app bank atau e-wallet anda. Jumlah anda tentukan sendiri.', donateAny:'Seikhlas hati', donateNote:'Guna telefon yang sama? Tekan Simpan QR, kemudian imbas dari galeri dalam app bank anda. Tiada paksaan, semua fungsi kekal percuma.', donateSave:'Simpan QR', donateShare:'Kongsi', openCalendar:'Buka Kalendar', swipeHint:'Swipe kiri / kanan untuk alih halaman', close:'Tutup', weekend:'Hujung minggu', workday:'Hari bekerja', upcoming:'Akan Datang',
     seeAll:'Lihat Semua', today:'Hari Ini', month:'Bulan', year:'Tahun', agenda:'Agenda', addEvent:'Acara',
     holidays:'Cuti Umum', school:'Sekolah KPM', monthlySchedule:'Jadual Bulanan', myEvents:'Acara Saya',
     eventsNote:'Acara peribadi disimpan dalam peranti ini sahaja dan tidak bercampur dengan data rasmi.',
@@ -1328,7 +1387,7 @@ const I18N = {
     zone:'JAKIM Prayer Zone', gps:'Detect nearest zone (GPS)', gpsNote:'GPS is used only with your permission and your zone is never changed without confirmation.',
     language:'Bahasa / Language', theme:'Theme', prayerNotify:'Prayer Reminders',
     notifyNote:'Reminders work while the app is open / in supported PWA background. Azan is not played automatically.',
-    install:'Install App', about:'About & Data Sources', openCalendar:'Open Calendar', swipeHint:'Swipe left / right to change page', close:'Close', weekend:'Weekend', workday:'Working day', upcoming:'Upcoming',
+    install:'Install App', about:'About & Data Sources', supportApp:'Support the App', donateCardT:'Enjoying KALENDAR MALAYSIA?', donateCardS:'This app is free. A voluntary contribution of any amount helps support development, holiday data and maintenance.', donateGo:'Donate', donateTitle:'Voluntary Contribution', donateSub:'Scan this DuitNow QR with your banking app or e-wallet. You choose the amount.', donateAny:'Any amount', donateNote:'On the same phone? Tap Save QR, then scan it from your gallery inside your banking app. No obligation, every feature stays free.', donateSave:'Save QR', donateShare:'Share', openCalendar:'Open Calendar', swipeHint:'Swipe left / right to change page', close:'Close', weekend:'Weekend', workday:'Working day', upcoming:'Upcoming',
     seeAll:'See All', today:'Today', month:'Month', year:'Year', agenda:'Agenda', addEvent:'Event',
     holidays:'Public Holidays', school:'KPM School', monthlySchedule:'Monthly Schedule', myEvents:'My Events',
     eventsNote:'Personal events are stored only on this device and never mixed with official data.',
@@ -2008,7 +2067,7 @@ function setupSwipeNavigation() {
   const blockedTarget = target => {
     if (!target || !target.closest) return true;
     if (target.closest('input,select,textarea,[contenteditable="true"],.chips,.table-wrap,' +
-        '#bottomNav,.app-header,.drawer,#installBanner,#searchOverlay,#eventOverlay')) return true;
+        '#bottomNav,.app-header,.drawer,#installBanner,#searchOverlay,#eventOverlay,#donateOverlay')) return true;
     let el = target;
     while (el && el !== document.body) {
       if (el.scrollWidth > el.clientWidth + 8) {
@@ -2027,7 +2086,7 @@ function setupSwipeNavigation() {
   }, true);
   document.addEventListener('pointerdown', e => {
     if (g || (e.pointerType === 'mouse' && e.button !== 0)) return;
-    if (!$('searchOverlay').hidden || !$('eventOverlay').hidden) return;
+    if (!$('searchOverlay').hidden || !$('eventOverlay').hidden || !$('donateOverlay').hidden) return;
     if (document.querySelector('.drawer.open')) return;
     const inDayPopup = !!(e.target.closest && e.target.closest('#dayOverlay .overlay-card'));
     if (!inDayPopup && !$('dayOverlay').hidden) return;
@@ -2275,6 +2334,34 @@ async function doInstall() {
   $('btnInstallLater').focus({ preventScroll: true });
 }
 
+
+/* ---------- donate: sumbangan sukarela DuitNow QR ---------- */
+function openDonate() { closeDrawers(); $('donateOverlay').hidden = false; }
+function closeDonate() { $('donateOverlay').hidden = true; }
+function donateQrBlob() {
+  const bin = atob($('donateQr').src.split(',')[1]);
+  const arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], { type: 'image/png' });
+}
+function saveDonateQr() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(donateQrBlob());
+  a.download = 'KALENDAR-MALAYSIA-DuitNow-QR.png';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+async function shareDonate() {
+  const file = new File([donateQrBlob()], 'KALENDAR-MALAYSIA-DuitNow-QR.png', { type: 'image/png' });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] }))
+      await navigator.share({ files: [file], title: 'KALENDAR MALAYSIA', text: t('donateCardT') });
+    else if (navigator.share)
+      await navigator.share({ title: 'KALENDAR MALAYSIA', text: t('donateCardT') + ' ' + t('donateSub') });
+    else saveDonateQr();
+  } catch (e) { /* user batal kongsi */ }
+}
+
 /* ---------- wiring ---------- */
 function init() {
   buildSettings(); applyTheme(); applyLang();
@@ -2389,7 +2476,7 @@ function init() {
     setTimeout(() => $('dayDetailCard').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); };
   $('btnDayAddEvent').onclick = () => { const d = popupDate || selectedDate; closeDayPopup(); openEventForm(null, d); };
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { closeDayPopup(); $('searchOverlay').hidden = true; }
+    if (e.key === 'Escape') { closeDayPopup(); closeDonate(); $('searchOverlay').hidden = true; }
     if (!$('dayOverlay').hidden && popupDate) {
       if (e.key === 'ArrowLeft') openDayPopup(kmAddDays(popupDate, -1));
       if (e.key === 'ArrowRight') openDayPopup(kmAddDays(popupDate, 1));
@@ -2422,6 +2509,11 @@ function init() {
   window.addEventListener('appinstalled', () => { deferredInstall = null; $('installBanner').hidden = true; updateInstallUI(); });
   $('btnInstall').onclick = doInstall;
   $('btnInstall2').onclick = doInstall;
+  $('btnDonate').onclick = openDonate;
+  document.querySelectorAll('[data-close-donate]').forEach(b => b.onclick = closeDonate);
+  $('donateOverlay').addEventListener('click', e => { if (e.target === $('donateOverlay')) closeDonate(); });
+  $('btnDonateSave').onclick = saveDonateQr;
+  $('btnDonateShare').onclick = shareDonate;
   $('btnInstallLater').onclick = () => { S.installDismissedAt = Date.now(); saveSettings();
     $('installBanner').hidden = true; };
   const setOffline = () => $('offlineBar').hidden = navigator.onLine;

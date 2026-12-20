@@ -1,51 +1,164 @@
-/* KALENDAR MALAYSIA service worker, offline app shell.
-   Prayer schedules are cached by the app itself (localStorage) with
-   timestamps; this worker only caches the static shell so stale prayer
-   data is never presented as fresh. */
-const CACHE = 'kalendar-malaysia-v9-iphone-notch';
-const CORE = ['./', 'index.html', 'manifest.json'];
-const OPTIONAL = [
-  'icon-192.png', 'icon-512.png', 'maskable-512.png',
-  'apple-touch-icon.png', 'favicon-32.png', 'favicon-16.png',
+/* KALENDAR MALAYSIA service worker
+   Versi app: 1.0.4
+   Naikkan VERSION setiap kali index.html dikemas kini. */
+
+const VERSION = '1.0.4';
+const CACHE_PREFIX = 'kalendar-malaysia-';
+const CACHE_NAME = CACHE_PREFIX + 'v' + VERSION;
+
+const CORE_FILES = [
+  './index.html'
 ];
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE)
-    .then(cache => cache.addAll(CORE)
-      .then(() => Promise.allSettled(OPTIONAL.map(url => cache.add(url)))))
-    .then(() => self.skipWaiting()));
+
+const OPTIONAL_FILES = [
+  './',
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png',
+  './maskable-512.png',
+  './apple-touch-icon.png',
+  './favicon-32.png',
+  './favicon-16.png'
+];
+
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+
+    // index.html wajib berjaya disimpan untuk mod luar talian.
+    await cache.add(new Request('./index.html', { cache: 'reload' }));
+
+    // Fail sokongan lain tidak menggagalkan pemasangan jika ada yang tiada.
+    await Promise.allSettled(
+      OPTIONAL_FILES.map(url => cache.add(new Request(url, { cache: 'reload' })))
+    );
+
+    await self.skipWaiting();
+  })());
 });
-self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
-    .then(() => self.clients.claim()));
+
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const names = await caches.keys();
+    await Promise.all(
+      names
+        .filter(name => name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME)
+        .map(name => caches.delete(name))
+    );
+    await self.clients.claim();
+  })());
 });
-self.addEventListener('fetch', e => {
-  const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== self.location.origin) return; // e-Solat: network only
-  if (e.request.mode === 'navigate') {
-    e.respondWith(fetch(e.request)
-      .then(res => {
-        if (res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE).then(c => c.put('index.html', copy));
-        }
-        return res;
-      })
-      .catch(() => caches.match('index.html').then(hit => hit || caches.match('./'))));
+
+function bolehSimpan(response) {
+  return response && response.ok && (response.type === 'basic' || response.type === 'default');
+}
+
+async function simpanDalamCache(request, response) {
+  if (!bolehSimpan(response)) return;
+  const cache = await caches.open(CACHE_NAME);
+  await cache.put(request, response.clone());
+}
+
+async function navigationNetworkFirst(request) {
+  const cache = await caches.open(CACHE_NAME);
+  try {
+    const response = await fetch(request);
+    if (bolehSimpan(response)) {
+      await cache.put('./index.html', response.clone());
+    }
+    return response;
+  } catch (error) {
+    const cached = await cache.match('./index.html', { ignoreSearch: true });
+    if (cached) return cached;
+    throw error;
+  }
+}
+
+async function staleWhileRevalidate(request) {
+  const cache = await caches.open(CACHE_NAME);
+  const cached = await cache.match(request, { ignoreSearch: true });
+
+  const network = fetch(request)
+    .then(async response => {
+      await simpanDalamCache(request, response);
+      return response;
+    })
+    .catch(() => null);
+
+  return cached || network.then(response => {
+    if (response) return response;
+    throw new Error('Tiada sambungan dan fail tiada dalam cache.');
+  });
+}
+
+async function networkFirst(request) {
+  const cache = await caches.open(CACHE_NAME);
+  try {
+    const response = await fetch(request);
+    await simpanDalamCache(request, response);
+    return response;
+  } catch (error) {
+    const cached = await cache.match(request, { ignoreSearch: true });
+    if (cached) return cached;
+    throw error;
+  }
+}
+
+self.addEventListener('fetch', event => {
+  const { request } = event;
+
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+
+  // Data JAKIM dan permintaan luar lain dibiarkan terus ke rangkaian.
+  // App sendiri menyimpan data waktu solat yang telah diambil.
+  if (url.origin !== self.location.origin) return;
+
+  // Jangan cache fail service worker itu sendiri.
+  if (url.pathname.endsWith('/sw.js')) return;
+
+  if (request.mode === 'navigate') {
+    event.respondWith(navigationNetworkFirst(request));
     return;
   }
-  e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request).then(res => {
-    if (res.ok) {
-      const copy = res.clone();
-      caches.open(CACHE).then(c => c.put(e.request, copy));
-    }
-    return res;
-  })));
+
+  const staticDestinations = ['style', 'script', 'image', 'font', 'manifest'];
+  const staticExtension = /\.(?:css|js|json|png|jpe?g|webp|svg|ico|woff2?)$/i.test(url.pathname);
+
+  if (staticDestinations.includes(request.destination) || staticExtension) {
+    event.respondWith(staleWhileRevalidate(request));
+    return;
+  }
+
+  event.respondWith(networkFirst(request));
 });
-self.addEventListener('notificationclick', e => {
-  e.notification.close();
-  e.waitUntil(clients.matchAll({ type: 'window' }).then(list => {
-    if (list.length) return list[0].focus();
-    return clients.openWindow('./index.html');
-  }));
+
+self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
+// Tekan notifikasi peringatan solat akan fokus atau buka semula app.
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const targetUrl = new URL('./', self.registration.scope).href;
+
+  event.waitUntil((async () => {
+    const clients = await self.clients.matchAll({
+      type: 'window',
+      includeUncontrolled: true
+    });
+
+    for (const client of clients) {
+      if (client.url.startsWith(self.registration.scope) && 'focus' in client) {
+        return client.focus();
+      }
+    }
+
+    if (self.clients.openWindow) {
+      return self.clients.openWindow(targetUrl);
+    }
+  })());
 });
