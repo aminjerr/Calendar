@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1, 2026-12-20
+- Added Cloudflare Web Analytics (cookieless) to measure app traffic.
+- Added a short analytics disclosure in the About section.
+- Service worker cache version bumped so installed users receive the update.
+
 ## 1.1.0, 2026-12-20
 UI/UX refinement release. Holiday/school data, JAKIM endpoint, storage keys,
 swipe navigation and donate flow unchanged.

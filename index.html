@@ -1081,7 +1081,7 @@ const KM_FESTIVALS = [
 ];
 
 const KM_META = {
-  app: 'KALENDAR MALAYSIA', version: '1.1.0', dataUpdated: '2026-12-20',
+  app: 'KALENDAR MALAYSIA', version: '1.1.1', dataUpdated: '2026-12-20',
   years: [2026, 2027],
   sources: [
     ['Hari Kelepasan Am','BKPP, Jabatan Perdana Menteri (kabinet.gov.my), jadual 2026 & 2027; Warta P.U.(B)111/112'],
@@ -2432,6 +2432,7 @@ function applyLang() {
   $('searchInput').placeholder = t('searchPh');
   $('selLang').value = S.lang; $('selTheme').value = S.theme;
   $('aboutBox').innerHTML = KM_META.sources.map(([a, b]) => `<div><b>${esc(a)}:</b> ${esc(b)}</div>`).join('') +
+    `<div style="margin-top:6px">${S.lang==='en' ? 'Cookieless visit statistics by Cloudflare Web Analytics to measure app usage.' : 'Statistik kunjungan tanpa cookie oleh Cloudflare Web Analytics untuk kiraan penggunaan app.'}</div>` +
     `<div style="margin-top:6px">${KM_META.app} v${KM_META.version} · ${t('outsideData')}</div>`;
   updateInstallUI();
   updateSettingsSummary();
@@ -2885,5 +2886,8 @@ if (typeof document !== 'undefined' && document.getElementById('appMain')) {
 }
 
 </script>
+<!-- Cloudflare Web Analytics -->
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "7bf0443bfab5411289f2c10c09e7bb52"}'></script>
+<!-- End Cloudflare Web Analytics -->
 </body>
 </html>
