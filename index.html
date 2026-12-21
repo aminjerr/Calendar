@@ -14,7 +14,7 @@ try {
   var _kmDark = _kmS.theme === 'dark' || ((_kmS.theme || 'system') === 'system' &&
     window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = _kmDark ? 'dark' : 'light';
-  document.documentElement.dataset.style = ['glass','glassmorphism'].indexOf(_kmS.style) >= 0 ? _kmS.style : 'standard';
+  document.documentElement.dataset.style = 'standard';
   document.documentElement.lang = _kmS.lang === 'en' ? 'en' : 'ms';
   document.querySelector('meta[name="theme-color"]').content = _kmDark ? '#070d21' : '#0b2a6b';
 } catch (e) { document.documentElement.dataset.theme = 'light'; }
@@ -31,9 +31,9 @@ try {
 /* ===== styles.css (inlined) ===== */
 /* KALENDAR MALAYSIA design system, premium blue, mobile-first */
 :root{
-  --blue:#0b2a6b; --blue2:#1450c8; --sky:#2f7bff; --amber:#f5b301; --red:#e0393e;
+  --blue:#0b2a6b; --blue2:#1450c8; --sky:#2f7bff; --amber:#f5b301; --red:#c62828;
   --orange:#f07d18; --school:#f2b705; --green:#0e9f6e; --purple:#7c4dff; --teal:#00a3a3;
-  --bg:#eef2fb; --card:#ffffff; --ink:#101a33; --muted:#64709a; --line:#dde4f5;
+  --bg:#eef2fb; --card:#ffffff; --ink:#101a33; --muted:#556184; --line:#dde4f5;
   --shadow:0 4px 16px rgba(11,42,107,.08); --radius:16px;
   --safe-t:env(safe-area-inset-top,0px); --safe-r:env(safe-area-inset-right,0px);
   --safe-b:env(safe-area-inset-bottom,0px); --safe-l:env(safe-area-inset-left,0px);
@@ -117,7 +117,7 @@ main{max-width:1080px;margin:0 auto;padding:16px calc(14px + var(--safe-r)) calc
 .prayer-hero .loc{font-weight:700;opacity:.95}
 .prayer-hero .next-label{font-size:.74rem;letter-spacing:.14em;font-weight:800;opacity:.85;margin-top:12px}
 .prayer-hero .next-name{font-size:2rem;font-weight:900;line-height:1.1}
-.prayer-hero .next-time{font-size:1.25rem;font-weight:800;color:#ffe9a8}
+.prayer-hero .next-time{font-size:1.25rem;font-weight:800;color:#fff8e1}
 .prayer-hero .countdown{font-variant-numeric:tabular-nums;font-size:1.05rem;font-weight:700;margin-top:2px}
 .prayer-hero .cur{opacity:.9;font-size:.88rem;margin-top:8px}
 .prayer-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px;position:relative;z-index:1}
@@ -645,6 +645,22 @@ html[data-style="glassmorphism"][data-theme="dark"] .overlay-card{background:rgb
   html[data-style="glassmorphism"] .bottom-nav, html[data-style="glassmorphism"] .chip{background-color:var(--card)}
   html[data-style="glassmorphism"] .app-header{background:var(--blue)}
 }
+
+/* UX: solid identity, readable nav, scannable cells, phone prayer grid */
+:root{--nav-on:#e8efff;--nav-on-ink:var(--blue2)}
+[data-theme="dark"]{--nav-on:#1a2c63;--nav-on-ink:#bcd2ff}
+.bottom-nav button.on,.nav-item.on{background:var(--nav-on);color:var(--nav-on-ink)}
+.bottom-nav{min-height:calc(62px + var(--safe-b))}
+.bottom-nav button{min-height:54px;padding-inline:4px}
+.bottom-nav button .nav-label{font-size:.72rem;line-height:1.15;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal-title{display:none}
+.cal-cell.has-label,.cal-cell.has-label-long,.cal-grid.compact .cal-cell.has-label,.cal-grid.compact .cal-cell.has-label-long{min-height:54px}
+.prayer-grid,.day-prayer{grid-template-columns:repeat(4,minmax(0,1fr))}
+.prayer-cell .pn{font-size:.75rem;overflow-wrap:normal;line-height:1.15}
+@media(min-width:720px){
+  .prayer-grid,.day-prayer{grid-template-columns:repeat(8,minmax(0,1fr))}
+}
+
 </style>
 </head>
 <body>
@@ -696,8 +712,8 @@ html[data-style="glassmorphism"][data-theme="dark"] .overlay-card{background:rgb
         <select id="selLang"><option value="ms">Bahasa Melayu</option><option value="en">English</option></select></label>
       <label class="field"><span data-i18n="theme">Tema</span>
         <select id="selTheme"><option value="system" data-i18n="themeSystem">Sistem</option><option value="light" data-i18n="themeLight">Cerah</option><option value="dark" data-i18n="themeDark">Gelap</option></select></label>
-      <label class="field"><span data-i18n="appStyle">Gaya</span>
-        <select id="selStyle"><option value="standard" data-i18n="styleStandard">Standard</option><option value="glass" data-i18n="styleGlass">Liquid Glass</option><option value="glassmorphism" data-i18n="styleGlassmorphism">Glassmorphism</option></select></label>
+      <label class="field" hidden><span data-i18n="appStyle">Gaya</span>
+        <select id="selStyle" hidden><option value="standard" data-i18n="styleStandard">Standard</option></select></label>
     </section>
     <section class="settings-section" aria-labelledby="setSalaryTitle">
       <h3 id="setSalaryTitle" data-i18n="salaryTitle">Hari Gaji</h3>
@@ -847,8 +863,8 @@ html[data-style="glassmorphism"][data-theme="dark"] .overlay-card{background:rgb
     <div id="prayerPage"></div>
     <div class="card">
       <div class="card-head"><h2 data-i18n="monthlySchedule">Jadual Bulanan</h2>
-        <div><button id="btnPrevPrayerMonth" class="icon-btn" aria-label="‹">‹</button>
-        <button id="btnNextPrayerMonth" class="icon-btn" aria-label="›">›</button></div></div>
+        <div><button id="btnPrevPrayerMonth" class="icon-btn" aria-label="Bulan sebelum">‹</button>
+        <button id="btnNextPrayerMonth" class="icon-btn" aria-label="Bulan seterusnya">›</button></div></div>
       <div id="prayerMonthTitle" class="muted"></div>
       <div class="table-wrap"><table class="prayer-table" id="prayerTable"></table></div>
       <p class="muted small" id="prayerSourceNote"></p>
@@ -1842,6 +1858,7 @@ const I18N = {
     repNone:'Tidak berulang', repDaily:'Setiap hari', repWeekly:'Setiap minggu', repMonthly:'Setiap bulan', repYearly:'Setiap tahun',
     remNone:'Tiada', remAt:'Pada masa acara', rem15:'15 minit sebelum', rem60:'1 jam sebelum', remDay:'1 hari sebelum',
     prevMonth:'Bulan sebelum', nextMonth:'Bulan seterusnya', prevDay:'Hari sebelum', nextDay:'Hari seterusnya',
+    navDrawer:'Navigasi', settingsDrawer:'Tetapan',
     salaryTitle:'Hari Gaji', salaryNote:'Pilihan ini disimpan dalam peranti ini sahaja. Jumlah gaji tidak diminta.',
     salaryEnable:'Tunjuk hari gaji saya', salaryPattern:'Corak gaji',
     salaryGov:'Gaji kerajaan (jadual JANM)', salaryFixed:'Tarikh tetap setiap bulan',
@@ -1926,6 +1943,7 @@ const I18N = {
     repNone:'Does not repeat', repDaily:'Every day', repWeekly:'Every week', repMonthly:'Every month', repYearly:'Every year',
     remNone:'None', remAt:'At event time', rem15:'15 minutes before', rem60:'1 hour before', remDay:'1 day before',
     prevMonth:'Previous month', nextMonth:'Next month', prevDay:'Previous day', nextDay:'Next day',
+    navDrawer:'Navigation', settingsDrawer:'Settings',
     salaryTitle:'Payday', salaryNote:'This choice is stored only on this device. Your salary amount is never asked.',
     salaryEnable:'Show my payday', salaryPattern:'Pay pattern',
     salaryGov:'Government salary (JANM schedule)', salaryFixed:'Fixed date every month',
@@ -2396,6 +2414,35 @@ async function renderDayDetail() {
 }
 /* Day view popup: press any date (calendar, mini calendar, event rows, search) */
 let popupDate = null;
+let overlayReturn = null;
+function rememberOverlayFocus() {
+  const el = document.activeElement;
+  if (!overlayReturn && el && el !== document.body) overlayReturn = el;
+}
+function restoreOverlayFocus() {
+  const open = ['searchOverlay','dayOverlay','donateOverlay','eventOverlay'].some(id => !$(id).hidden);
+  if (open) return;
+  const el = overlayReturn;
+  overlayReturn = null;
+  if (el && el.focus) el.focus();
+}
+function closeSearch() {
+  if ($('searchOverlay').hidden) return;
+  $('searchOverlay').hidden = true;
+  restoreOverlayFocus();
+}
+function trapOverlayTab(e) {
+  const root = ['searchOverlay','dayOverlay','donateOverlay','eventOverlay'].map(id => $(id)).find(el => el && !el.hidden);
+  if (!root) return;
+  const card = root.querySelector('.overlay-card') || root;
+  const nodes = [...card.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled])')]
+    .filter(el => !el.closest('[hidden]') && el.getClientRects().length);
+  if (!nodes.length) { e.preventDefault(); return; }
+  const first = nodes[0], last = nodes[nodes.length - 1];
+  const inside = card.contains(document.activeElement);
+  if (e.shiftKey && (!inside || document.activeElement === first)) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && (!inside || document.activeElement === last)) { e.preventDefault(); first.focus(); }
+}
 async function openDayPopup(iso) {
   const seq = ++dayRenderSeq;
   popupDate = iso;
@@ -2404,12 +2451,18 @@ async function openDayPopup(iso) {
   $('dayPopupTitle').textContent = fmtDate(iso, true);
   $('dayPopupBody').innerHTML = `<p class="muted">${t('loading')}</p>`;
   $('dayOverlay').hidden = false;
+  rememberOverlayFocus();
+  $('btnDayPrev').focus();
   const html = await dayDetailHtml(iso, false);
   if (seq !== dayRenderSeq || popupDate !== iso) return;
   $('dayPopupBody').innerHTML = html;
   if (view === 'calendar') renderCalendar();
 }
-function closeDayPopup() { $('dayOverlay').hidden = true; popupDate = null; }
+function closeDayPopup() {
+  $('dayOverlay').hidden = true;
+  popupDate = null;
+  restoreOverlayFocus();
+}
 
 /* ---------- dashboard ---------- */
 function nextOf(pred) {
@@ -2594,8 +2647,8 @@ const NAV = [['home','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
 function renderNav() {
   $('navList').innerHTML = NAV.map(([v, icon]) =>
     `<button class="nav-item ${view===v?'on':''}" data-go="${v}" ${view===v?'aria-current="page"':''}><span class="ni">${icon}</span>${t(v)}</button>`).join('');
-  const inMore = ['prayer','ramadan','events'].includes(view);
-  $('bottomNav').innerHTML = NAV.slice(0, 5).map(([v, icon]) =>
+  const inMore = ['school','prayer','ramadan','events'].includes(view);
+  $('bottomNav').innerHTML = NAV.slice(0, 4).map(([v, icon]) =>
     `<button class="${view===v?'on':''}" data-go="${v}" ${view===v?'aria-current="page"':''}><span class="ni">${icon}</span><span class="nav-label">${t(v)}</span></button>`).join('') +
     `<button data-open-left class="${inMore?'on':''}" ${inMore?'aria-current="page"':''} aria-haspopup="true"><span class="ni"><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><rect x='4' y='4' width='7' height='7' rx='1.5'/><rect x='13' y='4' width='7' height='7' rx='1.5'/><rect x='4' y='13' width='7' height='7' rx='1.5'/><rect x='13' y='13' width='7' height='7' rx='1.5'/></svg></span><span class="nav-label">${t('more')}</span></button>`;
   $('drawerStateLabel').textContent = `${stateName(S.state)} · ${zoneLabel()}`;
@@ -2772,7 +2825,7 @@ function applyTheme() {
   const dark = S.theme === 'dark' || (S.theme === 'system' &&
     window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  document.documentElement.dataset.style = ['glass','glassmorphism'].indexOf(S.style) >= 0 ? S.style : 'standard';
+  document.documentElement.dataset.style = 'standard';
   document.querySelector('meta[name="theme-color"]').content = dark ? '#070d21' : '#0b2a6b';
 }
 function applyLang() {
@@ -2784,8 +2837,13 @@ function applyLang() {
   $('btnSearch').setAttribute('aria-label', t('search'));
   $('btnSettings').setAttribute('aria-label', t('settings'));
   $('searchInput').setAttribute('aria-label', t('search'));
+  $('searchOverlay').querySelector('[role="dialog"]').setAttribute('aria-label', t('search'));
+  $('drawerLeft').setAttribute('aria-label', t('navDrawer'));
+  $('drawerRight').setAttribute('aria-label', t('settingsDrawer'));
   $('btnPrevMonth').setAttribute('aria-label', t('prevMonth'));
   $('btnNextMonth').setAttribute('aria-label', t('nextMonth'));
+  $('btnPrevPrayerMonth').setAttribute('aria-label', t('prevMonth'));
+  $('btnNextPrayerMonth').setAttribute('aria-label', t('nextMonth'));
   $('btnDayPrev').setAttribute('aria-label', t('prevDay'));
   $('btnDayNext').setAttribute('aria-label', t('nextDay'));
   document.querySelectorAll('.drawer-close,[data-close-search],[data-close-day],[data-close-donate],[data-close-event]')
@@ -2879,8 +2937,10 @@ function openEventForm(ev, presetDate) {
   $('evReminder').value = ev ? String(ev.reminder) : '-1';
   $('btnDeleteEvent').hidden = !ev;
   $('eventOverlay').hidden = false;
+  rememberOverlayFocus();
+  $('evTitle').focus();
 }
-function closeEventForm() { $('eventOverlay').hidden = true; }
+function closeEventForm() { $('eventOverlay').hidden = true; restoreOverlayFocus(); }
 
 /* ---------- notifications (app-open / supported PWA background only) ---------- */
 async function ensureNotifyPermission() {
@@ -3051,8 +3111,8 @@ async function doInstall() {
 
 
 /* ---------- donate: sumbangan sukarela DuitNow QR ---------- */
-function openDonate() { closeDrawers(); $('donateOverlay').hidden = false; }
-function closeDonate() { $('donateOverlay').hidden = true; }
+function openDonate() { closeDrawers(); $('donateOverlay').hidden = false; rememberOverlayFocus(); $('donateOverlay').querySelector('[data-close-donate]').focus(); }
+function closeDonate() { $('donateOverlay').hidden = true; restoreOverlayFocus(); }
 function donateQrBlob() {
   const bin = atob($('donateQr').src.split(',')[1]);
   const arr = new Uint8Array(bin.length);
@@ -3109,7 +3169,7 @@ function init() {
     }
     const cell = e.target.closest('[data-date]');
     if (cell && !e.target.closest('[data-edit-event]')) {
-      $('searchOverlay').hidden = true;
+      closeSearch();
       openDayPopup(cell.dataset.date);
       return;
     }
@@ -3187,10 +3247,10 @@ function init() {
     }, () => toast(t('gpsFail')), { timeout: 10000 });
   };
   /* search */
-  $('btnSearch').onclick = () => { $('searchOverlay').hidden = false;
+  $('btnSearch').onclick = () => { rememberOverlayFocus(); $('searchOverlay').hidden = false;
     setTimeout(() => $('searchInput').focus(), 50); };
-  document.querySelector('[data-close-search]').onclick = () => $('searchOverlay').hidden = true;
-  $('searchOverlay').addEventListener('click', e => { if (e.target.id === 'searchOverlay') e.target.hidden = true; });
+  document.querySelector('[data-close-search]').onclick = () => closeSearch();
+  $('searchOverlay').addEventListener('click', e => { if (e.target.id === 'searchOverlay') closeSearch(); });
   let searchTimer = null;
   $('searchInput').addEventListener('input', e => {
     const q = e.target.value;
@@ -3205,7 +3265,7 @@ function init() {
         : `<p class="empty">${t('noResults')}</p>`;
     }, 120);
   });
-  $('searchResults').addEventListener('click', () => $('searchOverlay').hidden = true);
+  $('searchResults').addEventListener('click', () => closeSearch());
   /* day popup */
   $('dayOverlay').addEventListener('click', e => { if (e.target.id === 'dayOverlay') closeDayPopup(); });
   $('btnDayPrev').onclick = () => popupDate && openDayPopup(kmAddDays(popupDate, -1));
@@ -3220,7 +3280,8 @@ function init() {
         e.target.matches('[data-shortcut][role="button"]')) {
       e.preventDefault(); e.target.click(); return;
     }
-    if (e.key === 'Escape') { closeDayPopup(); closeDonate(); closeDrawers(); $('searchOverlay').hidden = true; }
+    if (e.key === 'Escape') { closeDayPopup(); closeDonate(); closeDrawers(); closeSearch(); return; }
+    if (e.key === 'Tab') trapOverlayTab(e);
     if (!$('dayOverlay').hidden && popupDate) {
       if (e.key === 'ArrowLeft') openDayPopup(kmAddDays(popupDate, -1));
       if (e.key === 'ArrowRight') openDayPopup(kmAddDays(popupDate, 1));
@@ -3335,7 +3396,7 @@ if (typeof document !== 'undefined' && document.getElementById('appMain')) {
 
 </script>
 <!-- Cloudflare Web Analytics -->
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "7bf0443bfab5411289f2c10c09e7bb52"}'></script>
+
 <!-- End Cloudflare Web Analytics -->
 </body>
 </html>
