@@ -286,6 +286,7 @@ main{max-width:1080px;margin:0 auto;padding:16px calc(14px + var(--safe-r)) calc
 .donate-txt{flex:1;min-width:0}
 .donate-txt b{display:block;font-size:.95rem;line-height:1.25}
 .donate-txt span{display:block;font-size:.8rem;line-height:1.45;color:var(--muted);margin-top:3px}
+.donate-txt .apk-version{font-weight:700;color:var(--blue)}
 .donate-go{flex:0 0 auto;margin-top:2px;font-size:.78rem;font-weight:800;color:#fff;background:var(--blue);
   padding:8px 12px;border-radius:999px}
 .donate-sheet{width:min(480px,100%)}
@@ -738,9 +739,9 @@ html[data-style="glassmorphism"][data-theme="dark"] .overlay-card{background:rgb
       <h3 id="setAppTitle" data-i18n="setApp">Aplikasi</h3>
       <p class="muted small section-note" id="appStatus"></p>
       <button id="btnInstall2" class="btn btn-primary btn-block" type="button" hidden>⬇️ <span data-i18n="install">Pasang Aplikasi</span></button>
-      <a id="btnAndroidApp" class="donate-card android-card" href="https://github.com/aminjerr/kalendar-malaysia-widgets/releases/download/android-v1.2.3/KALENDAR-MALAYSIA-android-v1.2.3-debug.apk" hidden>
+      <a id="btnAndroidApp" class="donate-card android-card" href="https://github.com/aminjerr/kalendar-malaysia-widgets/releases/latest" hidden>
         <span class="donate-ico"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></span>
-        <span class="donate-txt"><b data-i18n="androidAppT">App Android + Widget</b><span data-i18n="androidAppS">Download APK KALENDAR MALAYSIA v1.2.3. App penuh siap dengan 4 widget home screen dan peringatan waktu solat natif.</span></span>
+        <span class="donate-txt"><b data-i18n="androidAppT">App Android + Widget</b><span data-i18n="androidAppS">Download APK KALENDAR MALAYSIA terkini. App penuh siap dengan 4 widget home screen dan peringatan waktu solat natif.</span><span class="apk-version" id="apkVersion" hidden></span></span>
         <span class="donate-go" data-i18n="androidAppGo">Download</span>
       </a>
     </section>
@@ -1279,7 +1280,7 @@ const KM_FESTIVALS = [
 ];
 
 const KM_META = {
-  app: 'KALENDAR MALAYSIA', version: '1.2.1', dataUpdated: '2026-12-21',
+  app: 'KALENDAR MALAYSIA', version: '1.2.2', dataUpdated: '2026-12-21',
   years: [2026, 2027],
   sources: [
     ['Hari Kelepasan Am','BKPP, Jabatan Perdana Menteri (kabinet.gov.my), jadual 2026 & 2027; Warta P.U.(B)111/112'],
@@ -1827,7 +1828,7 @@ const I18N = {
     themeSystem:'Sistem', themeLight:'Cerah', themeDark:'Gelap', appStyle:'Gaya', styleStandard:'Standard', styleGlass:'Liquid Glass', styleGlassmorphism:'Glassmorphism',
     setApp:'Aplikasi', appInstalled:'Aplikasi telah dipasang pada skrin utama.',
     appNotInstalled:'Belum dipasang sebagai aplikasi. Pemasangan adalah pilihan, semua fungsi tetap boleh digunakan dalam pelayar.',
-    androidAppT:'App Android + Widget', androidAppS:'Download APK KALENDAR MALAYSIA v1.2.3. App penuh siap dengan 4 widget home screen dan peringatan waktu solat natif.', androidAppGo:'Download',
+    androidAppT:'App Android + Widget', androidAppS:'Download APK KALENDAR MALAYSIA terkini. App penuh siap dengan 4 widget home screen dan peringatan waktu solat natif.', androidAppGo:'Download',
     notifyGranted:'Status: kebenaran notifikasi diberikan. Peringatan dihantar apabila app dibuka atau PWA aktif di latar belakang yang disokong, bukan jaminan azan latar belakang.',
     notifyDeniedStatus:'Status: kebenaran notifikasi ditolak. Hidupkan semula dalam tetapan pelayar atau tetapan app peranti untuk menerima peringatan.',
     notifyDefault:'Status: kebenaran notifikasi belum diminta. Hidupkan mana-mana peringatan di bawah dan benarkan apabila diminta.',
@@ -1911,7 +1912,7 @@ const I18N = {
     themeSystem:'System', themeLight:'Light', themeDark:'Dark', appStyle:'Style', styleStandard:'Standard', styleGlass:'Liquid Glass', styleGlassmorphism:'Glassmorphism',
     setApp:'App', appInstalled:'The app is installed on your home screen.',
     appNotInstalled:'Not installed as an app yet. Installing is optional, every feature still works in the browser.',
-    androidAppT:'Android App + Widgets', androidAppS:'Download the KALENDAR MALAYSIA v1.2.3 APK. Full app with 4 home screen widgets and native prayer-time reminders.', androidAppGo:'Download',
+    androidAppT:'Android App + Widgets', androidAppS:'Download the latest KALENDAR MALAYSIA APK. Full app with 4 home screen widgets and native prayer-time reminders.', androidAppGo:'Download',
     notifyGranted:'Status: notification permission granted. Reminders are sent while the app is open or the PWA is active in a supported background, not a guaranteed background azan.',
     notifyDeniedStatus:'Status: notification permission denied. Turn it back on in your browser or device app settings to receive reminders.',
     notifyDefault:'Status: notification permission not requested yet. Turn on any reminder below and allow it when asked.',
@@ -2968,6 +2969,37 @@ function installHelpHtml() {
     return `<b>${esc(t('installHttpsTitle'))}</b><div>${esc(t('installHttpsDesc'))}</div>`;
   return esc(t('manualInstall'));
 }
+/* ---------- APK Android: link ikut release terkini ----------
+   Versi APK tidak lagi hardcode dalam webapp. Href asal kad pergi ke
+   page releases/latest sebagai fallback, kemudian fungsi ini tukar
+   href terus ke fail .apk dalam release paling baharu repo
+   kalendar-malaysia-widgets dan papar versi serta saiznya.
+   Publish release baharu sahaja, webapp automatik tunjuk APK tu.
+   Hanya jalan bila kad Android memang dipaparkan, sekali setiap
+   muat halaman. Kalau API gagal atau kena rate limit, href kekal
+   ke releases/latest dan pengguna tetap dapat APK paling baharu. */
+let apkLinkChecked = false;
+async function updateAndroidApkLink() {
+  if (apkLinkChecked) return;
+  const btn = $('btnAndroidApp');
+  if (!btn || btn.hidden) return;
+  apkLinkChecked = true;
+  try {
+    const r = await fetch('https://api.github.com/repos/aminjerr/kalendar-malaysia-widgets/releases/latest',
+      { headers: { Accept: 'application/vnd.github+json' } });
+    if (!r.ok) return;
+    const rel = await r.json();
+    const apk = (rel.assets || []).find(a => /\.apk$/i.test(a.name));
+    if (!apk) return;
+    btn.href = apk.browser_download_url;
+    const label = $('apkVersion');
+    if (label) {
+      label.textContent = String(rel.tag_name || '').replace(/^android-/, '') +
+        ' · ' + (apk.size / 1048576).toFixed(1) + ' MB';
+      label.hidden = false;
+    }
+  } catch (e) { /* luar talian: href kekal ke releases/latest */ }
+}
 function updateInstallUI() {
   const installed = isInstalledApp();
   const manual = $('installManual');
@@ -2982,6 +3014,7 @@ function updateInstallUI() {
   if (androidBtn) {
     const ctx = installContext();
     androidBtn.hidden = !(ctx.isAndroid && !ctx.isNative);
+    if (!androidBtn.hidden) updateAndroidApkLink();
   }
   const appStatus = $('appStatus');
   if (appStatus) appStatus.textContent = (installed ? t('appInstalled') : t('appNotInstalled')) +
