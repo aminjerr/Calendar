@@ -14,6 +14,7 @@ try {
   var _kmDark = _kmS.theme === 'dark' || ((_kmS.theme || 'system') === 'system' &&
     window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = _kmDark ? 'dark' : 'light';
+  document.documentElement.dataset.style = _kmS.style === 'glass' ? 'glass' : 'standard';
   document.documentElement.lang = _kmS.lang === 'en' ? 'en' : 'ms';
   document.querySelector('meta[name="theme-color"]').content = _kmDark ? '#070d21' : '#0b2a6b';
 } catch (e) { document.documentElement.dataset.theme = 'light'; }
@@ -498,6 +499,77 @@ main{padding-top:14px}
   .cal-title-wrap h2{font-size:1.04rem}
   #btnToday{padding-inline:9px}
 }
+/* ===== Liquid Glass style: works with light and dark (data-style="glass") ===== */
+html[data-style="glass"]{
+  --glass-fill:rgba(255,255,255,.58); --glass-chip:rgba(255,255,255,.4); --glass-edge:rgba(255,255,255,.8);
+  --glass-shadow:0 8px 32px rgba(11,42,107,.16), inset 0 1px 0 rgba(255,255,255,.75);
+  --glass-blur:blur(22px) saturate(170%); --glass-bar:rgba(255,255,255,.66); --glass-hdr:rgba(11,42,107,.62);
+}
+html[data-style="glass"][data-theme="dark"]{
+  --glass-fill:rgba(16,26,56,.55); --glass-chip:rgba(255,255,255,.08); --glass-edge:rgba(255,255,255,.14);
+  --glass-shadow:0 12px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12);
+  --glass-bar:rgba(7,13,33,.6); --glass-hdr:rgba(7,13,33,.6);
+}
+html[data-style="glass"] body{background:var(--bg)}
+html[data-style="glass"] body::before{
+  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(60vmax 60vmax at 8% 6%, rgba(47,123,255,.5), transparent 60%),
+    radial-gradient(55vmax 55vmax at 96% 22%, rgba(245,179,1,.38), transparent 60%),
+    radial-gradient(70vmax 70vmax at 60% 104%, rgba(14,159,110,.3), transparent 62%),
+    linear-gradient(160deg,#dbe6ff,#f3f6ff 60%,#fff4d6);
+}
+html[data-style="glass"][data-theme="dark"] body::before{
+  background:
+    radial-gradient(60vmax 60vmax at 8% 6%, rgba(47,123,255,.42), transparent 60%),
+    radial-gradient(55vmax 55vmax at 96% 22%, rgba(245,179,1,.16), transparent 60%),
+    radial-gradient(70vmax 70vmax at 60% 104%, rgba(14,159,110,.2), transparent 62%),
+    linear-gradient(160deg,#060b1d,#0b1430 60%,#120d05);
+}
+html[data-style="glass"] .card,
+html[data-style="glass"] .stat-card,
+html[data-style="glass"] .salary-chip,
+html[data-style="glass"] .prayer-error,
+html[data-style="glass"] .chip,
+html[data-style="glass"] .bottom-nav{
+  background-color:var(--glass-fill); -webkit-backdrop-filter:var(--glass-blur); backdrop-filter:var(--glass-blur);
+}
+html[data-style="glass"] .card,
+html[data-style="glass"] .stat-card,
+html[data-style="glass"] .salary-chip,
+html[data-style="glass"] .prayer-error{border-color:var(--glass-edge); box-shadow:var(--glass-shadow)}
+html[data-style="glass"] .bottom-nav{background-color:var(--glass-bar); border-top-color:var(--glass-edge)}
+html[data-style="glass"] .app-header{
+  background:var(--glass-hdr); -webkit-backdrop-filter:var(--glass-blur); backdrop-filter:var(--glass-blur);
+  box-shadow:0 8px 28px rgba(0,0,0,.18), inset 0 -1px 0 rgba(255,255,255,.22);
+}
+html[data-style="glass"] .hero{
+  background:linear-gradient(135deg,rgba(11,42,107,.86),rgba(20,80,200,.72));
+  -webkit-backdrop-filter:var(--glass-blur); backdrop-filter:var(--glass-blur);
+  border:1px solid var(--glass-edge); box-shadow:var(--glass-shadow);
+}
+html[data-style="glass"] .prayer-hero{
+  background:linear-gradient(140deg,rgba(6,53,31,.86),rgba(14,122,77,.78) 55%,rgba(18,165,107,.72));
+  -webkit-backdrop-filter:var(--glass-blur); backdrop-filter:var(--glass-blur);
+  border:1px solid var(--glass-edge);
+}
+html[data-style="glass"] .seg,
+html[data-style="glass"] .salary-preview{background:var(--glass-chip)}
+html[data-style="glass"] .seg button.on{background:var(--glass-fill)}
+html[data-style="glass"] .overlay{background:rgba(4,10,30,.35)}
+html[data-style="glass"] .overlay-card{
+  background:rgba(255,255,255,.86); -webkit-backdrop-filter:var(--glass-blur); backdrop-filter:var(--glass-blur);
+  border:1px solid var(--glass-edge); box-shadow:var(--glass-shadow);
+}
+html[data-style="glass"][data-theme="dark"] .overlay-card{background:rgba(12,20,44,.9)}
+@media (prefers-reduced-transparency:reduce){
+  html[data-style="glass"] .card, html[data-style="glass"] .stat-card, html[data-style="glass"] .salary-chip,
+  html[data-style="glass"] .app-header, html[data-style="glass"] .bottom-nav, html[data-style="glass"] .overlay-card,
+  html[data-style="glass"] .hero, html[data-style="glass"] .prayer-hero{-webkit-backdrop-filter:none; backdrop-filter:none}
+  html[data-style="glass"] .card, html[data-style="glass"] .stat-card, html[data-style="glass"] .salary-chip,
+  html[data-style="glass"] .bottom-nav, html[data-style="glass"] .chip{background-color:var(--card)}
+  html[data-style="glass"] .app-header{background:var(--blue)}
+}
 </style>
 </head>
 <body>
@@ -549,6 +621,8 @@ main{padding-top:14px}
         <select id="selLang"><option value="ms">Bahasa Melayu</option><option value="en">English</option></select></label>
       <label class="field"><span data-i18n="theme">Tema</span>
         <select id="selTheme"><option value="system" data-i18n="themeSystem">Sistem</option><option value="light" data-i18n="themeLight">Cerah</option><option value="dark" data-i18n="themeDark">Gelap</option></select></label>
+      <label class="field"><span data-i18n="appStyle">Gaya</span>
+        <select id="selStyle"><option value="standard" data-i18n="styleStandard">Standard</option><option value="glass" data-i18n="styleGlass">Liquid Glass</option></select></label>
     </section>
     <section class="settings-section" aria-labelledby="setSalaryTitle">
       <h3 id="setSalaryTitle" data-i18n="salaryTitle">Hari Gaji</h3>
@@ -1610,7 +1684,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('km_' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('km_' + k, JSON.stringify(v)); } catch (e) {} },
 };
-const S = Object.assign({ state: 'KUL', zone: 'WLY01', lang: 'ms', theme: 'system',
+const S = Object.assign({ state: 'KUL', zone: 'WLY01', lang: 'ms', theme: 'system', style: 'standard',
   notify: { fajr: false, dhuhr: false, asr: false, maghrib: false, isha: false },
   installDismissedAt: 0 }, store.get('settings', {}));
 S.salary = Object.assign({ enabled:false, type:'fixed', day:25, anchor:kmNowMYT().iso,
@@ -1679,7 +1753,7 @@ const I18N = {
     skipContent:'Langkau ke kandungan', menu:'Menu', more:'Lagi',
     setLocation:'Lokasi', setLocationNote:'Negeri menentukan cuti umum dan kumpulan sekolah. Zon JAKIM menentukan waktu solat. Kedua-duanya boleh berbeza.',
     setDisplay:'Paparan', setDisplayNote:'Bahasa dan tema disimpan dalam peranti ini.',
-    themeSystem:'Sistem', themeLight:'Cerah', themeDark:'Gelap',
+    themeSystem:'Sistem', themeLight:'Cerah', themeDark:'Gelap', appStyle:'Gaya', styleStandard:'Standard', styleGlass:'Liquid Glass',
     setApp:'Aplikasi', appInstalled:'Aplikasi telah dipasang pada skrin utama.',
     appNotInstalled:'Belum dipasang sebagai aplikasi. Pemasangan adalah pilihan, semua fungsi tetap boleh digunakan dalam pelayar.',
     androidAppT:'App Android + Widget', androidAppS:'Download APK KALENDAR MALAYSIA v1.2.3. App penuh siap dengan 4 widget home screen dan peringatan waktu solat natif.', androidAppGo:'Download',
@@ -1763,7 +1837,7 @@ const I18N = {
     skipContent:'Skip to content', menu:'Menu', more:'More',
     setLocation:'Location', setLocationNote:'Your state decides public holidays and the school group. The JAKIM zone decides prayer times. They may differ.',
     setDisplay:'Display', setDisplayNote:'Language and theme are saved on this device.',
-    themeSystem:'System', themeLight:'Light', themeDark:'Dark',
+    themeSystem:'System', themeLight:'Light', themeDark:'Dark', appStyle:'Style', styleStandard:'Standard', styleGlass:'Liquid Glass',
     setApp:'App', appInstalled:'The app is installed on your home screen.',
     appNotInstalled:'Not installed as an app yet. Installing is optional, every feature still works in the browser.',
     androidAppT:'Android App + Widgets', androidAppS:'Download the KALENDAR MALAYSIA v1.2.3 APK. Full app with 4 home screen widgets and native prayer-time reminders.', androidAppGo:'Download',
@@ -2623,6 +2697,7 @@ function applyTheme() {
   const dark = S.theme === 'dark' || (S.theme === 'system' &&
     window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.documentElement.dataset.style = S.style === 'glass' ? 'glass' : 'standard';
   document.querySelector('meta[name="theme-color"]').content = dark ? '#070d21' : '#0b2a6b';
 }
 function applyLang() {
@@ -2642,7 +2717,7 @@ function applyLang() {
     .forEach(b => b.setAttribute('aria-label', t('close')));
   document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
   $('searchInput').placeholder = t('searchPh');
-  $('selLang').value = S.lang; $('selTheme').value = S.theme;
+  $('selLang').value = S.lang; $('selTheme').value = S.theme; $('selStyle').value = S.style || 'standard';
   $('aboutBox').innerHTML = KM_META.sources.map(([a, b]) => `<div><b>${esc(a)}:</b> ${esc(b)}</div>`).join('') +
     `<div style="margin-top:6px">${S.lang==='en' ? 'Cookieless visit statistics by Cloudflare Web Analytics to measure app usage.' : 'Statistik kunjungan tanpa cookie oleh Cloudflare Web Analytics untuk kiraan penggunaan app.'}</div>` +
     `<div style="margin-top:6px">${KM_META.app} v${KM_META.version} · ${t('outsideData')}</div>`;
@@ -2969,6 +3044,7 @@ function init() {
   $('selZone').onchange = e => { S.zone = e.target.value; saveSettings(); updateSettingsSummary(); go(view, true); };
   $('selLang').onchange = e => { S.lang = e.target.value; saveSettings(); buildSettings(); applyLang(); go(view, true); };
   $('selTheme').onchange = e => { S.theme = e.target.value; saveSettings(); applyTheme(); };
+  $('selStyle').onchange = e => { S.style = e.target.value; saveSettings(); applyTheme(); };
   const salaryChanged = () => {
     S.salary.enabled = $('salaryEnabled').checked;
     S.salary.type = $('salaryType').value;
