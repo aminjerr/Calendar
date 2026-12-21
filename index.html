@@ -14,7 +14,7 @@ try {
   var _kmDark = _kmS.theme === 'dark' || ((_kmS.theme || 'system') === 'system' &&
     window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = _kmDark ? 'dark' : 'light';
-  document.documentElement.dataset.style = _kmS.style === 'glass' ? 'glass' : 'standard';
+  document.documentElement.dataset.style = ['glass','glassmorphism'].indexOf(_kmS.style) >= 0 ? _kmS.style : 'standard';
   document.documentElement.lang = _kmS.lang === 'en' ? 'en' : 'ms';
   document.querySelector('meta[name="theme-color"]').content = _kmDark ? '#070d21' : '#0b2a6b';
 } catch (e) { document.documentElement.dataset.theme = 'light'; }
@@ -570,6 +570,77 @@ html[data-style="glass"][data-theme="dark"] .overlay-card{background:rgba(12,20,
   html[data-style="glass"] .bottom-nav, html[data-style="glass"] .chip{background-color:var(--card)}
   html[data-style="glass"] .app-header{background:var(--blue)}
 }
+/* ===== Glassmorphism style (light and dark, data-style="glassmorphism") ===== */
+html[data-style="glassmorphism"]{
+  --gm-fill:rgba(255,255,255,.34); --gm-chip:rgba(255,255,255,.3); --gm-edge:rgba(255,255,255,.55);
+  --gm-shadow:0 8px 32px rgba(76,29,149,.14);
+  --gm-blur:blur(14px) saturate(120%); --gm-bar:rgba(255,255,255,.42); --gm-hdr:rgba(76,29,149,.46);
+}
+html[data-style="glassmorphism"][data-theme="dark"]{
+  --gm-fill:rgba(255,255,255,.08); --gm-chip:rgba(255,255,255,.06); --gm-edge:rgba(255,255,255,.2);
+  --gm-shadow:0 8px 32px rgba(0,0,0,.35);
+  --gm-bar:rgba(12,10,32,.45); --gm-hdr:rgba(12,10,32,.45);
+}
+html[data-style="glassmorphism"] body{background:var(--bg)}
+html[data-style="glassmorphism"] body::before{
+  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(50vmax 50vmax at 10% 12%, rgba(168,85,247,.55), transparent 60%),
+    radial-gradient(50vmax 50vmax at 92% 30%, rgba(236,72,153,.45), transparent 60%),
+    radial-gradient(60vmax 60vmax at 40% 96%, rgba(34,211,238,.45), transparent 62%),
+    linear-gradient(160deg,#e9e4ff,#fde9f6 55%,#e2f7fb);
+}
+html[data-style="glassmorphism"][data-theme="dark"] body::before{
+  background:
+    radial-gradient(50vmax 50vmax at 10% 12%, rgba(168,85,247,.35), transparent 60%),
+    radial-gradient(50vmax 50vmax at 92% 30%, rgba(236,72,153,.25), transparent 60%),
+    radial-gradient(60vmax 60vmax at 40% 96%, rgba(34,211,238,.22), transparent 62%),
+    linear-gradient(160deg,#0a0a22,#12102e 60%,#0b1a24);
+}
+html[data-style="glassmorphism"] .card,
+html[data-style="glassmorphism"] .stat-card,
+html[data-style="glassmorphism"] .salary-chip,
+html[data-style="glassmorphism"] .prayer-error,
+html[data-style="glassmorphism"] .chip,
+html[data-style="glassmorphism"] .bottom-nav{
+  background-color:var(--gm-fill); -webkit-backdrop-filter:var(--gm-blur); backdrop-filter:var(--gm-blur);
+}
+html[data-style="glassmorphism"] .card,
+html[data-style="glassmorphism"] .stat-card,
+html[data-style="glassmorphism"] .salary-chip,
+html[data-style="glassmorphism"] .prayer-error{border-color:var(--gm-edge); box-shadow:var(--gm-shadow)}
+html[data-style="glassmorphism"] .bottom-nav{background-color:var(--gm-bar); border-top-color:var(--gm-edge)}
+html[data-style="glassmorphism"] .app-header{
+  background:var(--gm-hdr); -webkit-backdrop-filter:var(--gm-blur); backdrop-filter:var(--gm-blur);
+  box-shadow:0 6px 24px rgba(0,0,0,.12);
+}
+html[data-style="glassmorphism"] .hero{
+  background:linear-gradient(135deg,rgba(76,29,149,.7),rgba(11,42,107,.62));
+  -webkit-backdrop-filter:var(--gm-blur); backdrop-filter:var(--gm-blur);
+  border:1px solid var(--gm-edge); box-shadow:var(--gm-shadow);
+}
+html[data-style="glassmorphism"] .prayer-hero{
+  background:linear-gradient(140deg,rgba(6,53,31,.72),rgba(14,122,77,.62) 55%,rgba(18,165,107,.56));
+  -webkit-backdrop-filter:var(--gm-blur); backdrop-filter:var(--gm-blur);
+  border:1px solid var(--gm-edge);
+}
+html[data-style="glassmorphism"] .seg,
+html[data-style="glassmorphism"] .salary-preview{background:var(--gm-chip)}
+html[data-style="glassmorphism"] .seg button.on{background:var(--gm-fill)}
+html[data-style="glassmorphism"] .overlay{background:rgba(20,12,40,.3)}
+html[data-style="glassmorphism"] .overlay-card{
+  background:rgba(255,255,255,.72); -webkit-backdrop-filter:var(--gm-blur); backdrop-filter:var(--gm-blur);
+  border:1px solid var(--gm-edge); box-shadow:var(--gm-shadow);
+}
+html[data-style="glassmorphism"][data-theme="dark"] .overlay-card{background:rgba(18,16,40,.8)}
+@media (prefers-reduced-transparency:reduce){
+  html[data-style="glassmorphism"] .card, html[data-style="glassmorphism"] .stat-card, html[data-style="glassmorphism"] .salary-chip,
+  html[data-style="glassmorphism"] .app-header, html[data-style="glassmorphism"] .bottom-nav, html[data-style="glassmorphism"] .overlay-card,
+  html[data-style="glassmorphism"] .hero, html[data-style="glassmorphism"] .prayer-hero{-webkit-backdrop-filter:none; backdrop-filter:none}
+  html[data-style="glassmorphism"] .card, html[data-style="glassmorphism"] .stat-card, html[data-style="glassmorphism"] .salary-chip,
+  html[data-style="glassmorphism"] .bottom-nav, html[data-style="glassmorphism"] .chip{background-color:var(--card)}
+  html[data-style="glassmorphism"] .app-header{background:var(--blue)}
+}
 </style>
 </head>
 <body>
@@ -622,7 +693,7 @@ html[data-style="glass"][data-theme="dark"] .overlay-card{background:rgba(12,20,
       <label class="field"><span data-i18n="theme">Tema</span>
         <select id="selTheme"><option value="system" data-i18n="themeSystem">Sistem</option><option value="light" data-i18n="themeLight">Cerah</option><option value="dark" data-i18n="themeDark">Gelap</option></select></label>
       <label class="field"><span data-i18n="appStyle">Gaya</span>
-        <select id="selStyle"><option value="standard" data-i18n="styleStandard">Standard</option><option value="glass" data-i18n="styleGlass">Liquid Glass</option></select></label>
+        <select id="selStyle"><option value="standard" data-i18n="styleStandard">Standard</option><option value="glass" data-i18n="styleGlass">Liquid Glass</option><option value="glassmorphism" data-i18n="styleGlassmorphism">Glassmorphism</option></select></label>
     </section>
     <section class="settings-section" aria-labelledby="setSalaryTitle">
       <h3 id="setSalaryTitle" data-i18n="salaryTitle">Hari Gaji</h3>
@@ -1753,7 +1824,7 @@ const I18N = {
     skipContent:'Langkau ke kandungan', menu:'Menu', more:'Lagi',
     setLocation:'Lokasi', setLocationNote:'Negeri menentukan cuti umum dan kumpulan sekolah. Zon JAKIM menentukan waktu solat. Kedua-duanya boleh berbeza.',
     setDisplay:'Paparan', setDisplayNote:'Bahasa dan tema disimpan dalam peranti ini.',
-    themeSystem:'Sistem', themeLight:'Cerah', themeDark:'Gelap', appStyle:'Gaya', styleStandard:'Standard', styleGlass:'Liquid Glass',
+    themeSystem:'Sistem', themeLight:'Cerah', themeDark:'Gelap', appStyle:'Gaya', styleStandard:'Standard', styleGlass:'Liquid Glass', styleGlassmorphism:'Glassmorphism',
     setApp:'Aplikasi', appInstalled:'Aplikasi telah dipasang pada skrin utama.',
     appNotInstalled:'Belum dipasang sebagai aplikasi. Pemasangan adalah pilihan, semua fungsi tetap boleh digunakan dalam pelayar.',
     androidAppT:'App Android + Widget', androidAppS:'Download APK KALENDAR MALAYSIA v1.2.3. App penuh siap dengan 4 widget home screen dan peringatan waktu solat natif.', androidAppGo:'Download',
@@ -1837,7 +1908,7 @@ const I18N = {
     skipContent:'Skip to content', menu:'Menu', more:'More',
     setLocation:'Location', setLocationNote:'Your state decides public holidays and the school group. The JAKIM zone decides prayer times. They may differ.',
     setDisplay:'Display', setDisplayNote:'Language and theme are saved on this device.',
-    themeSystem:'System', themeLight:'Light', themeDark:'Dark', appStyle:'Style', styleStandard:'Standard', styleGlass:'Liquid Glass',
+    themeSystem:'System', themeLight:'Light', themeDark:'Dark', appStyle:'Style', styleStandard:'Standard', styleGlass:'Liquid Glass', styleGlassmorphism:'Glassmorphism',
     setApp:'App', appInstalled:'The app is installed on your home screen.',
     appNotInstalled:'Not installed as an app yet. Installing is optional, every feature still works in the browser.',
     androidAppT:'Android App + Widgets', androidAppS:'Download the KALENDAR MALAYSIA v1.2.3 APK. Full app with 4 home screen widgets and native prayer-time reminders.', androidAppGo:'Download',
@@ -2697,7 +2768,7 @@ function applyTheme() {
   const dark = S.theme === 'dark' || (S.theme === 'system' &&
     window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  document.documentElement.dataset.style = S.style === 'glass' ? 'glass' : 'standard';
+  document.documentElement.dataset.style = ['glass','glassmorphism'].indexOf(S.style) >= 0 ? S.style : 'standard';
   document.querySelector('meta[name="theme-color"]').content = dark ? '#070d21' : '#0b2a6b';
 }
 function applyLang() {
