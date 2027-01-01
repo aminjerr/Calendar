@@ -4,23 +4,17 @@
   "short_name": "Kalendar MY",
   "description": "Kalendar Malaysia lengkap: cuti umum persekutuan & negeri, cuti sekolah KPM, tarikh Hijri dan waktu solat rasmi JAKIM e-Solat.",
   "lang": "ms",
-  "dir": "ltr",
   "start_url": "/Calendar/index.html",
   "scope": "/Calendar/",
   "display": "standalone",
-  "display_override": [
-    "standalone",
-    "minimal-ui"
-  ],
   "orientation": "portrait",
-  "background_color": "#0b2a6b",
-  "theme_color": "#0b2a6b",
+  "background_color": "#121214",
+  "theme_color": "#121214",
   "categories": [
     "productivity",
     "utilities",
     "lifestyle"
   ],
-  "prefer_related_applications": false,
   "icons": [
     {
       "src": "/Calendar/icon-192.png",
@@ -41,6 +35,12 @@
       "purpose": "maskable"
     }
   ],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "prefer_related_applications": false,
+  "dir": "ltr",
   "shortcuts": [
     {
       "name": "Utama",
